@@ -311,4 +311,7 @@ Dependencies and their licences are listed in
 ## Citing
 
 To cite the software, use the details in [CITATION.cff](CITATION.cff) (on
-GitHub: Cite this repository).
+GitHub: Cite this repository). Each version is archived on Zenodo:
+[doi.org/10.5281/zenodo.24720282](https://doi.org/10.5281/zenodo.24720282)
+always points to the newest one, and version 2.8.0 is
+[doi.org/10.5281/zenodo.24720283](https://doi.org/10.5281/zenodo.24720283).
