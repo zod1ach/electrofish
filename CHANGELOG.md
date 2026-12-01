@@ -5,8 +5,24 @@ All notable changes to ElectroFISH (EM Calculator up to version 2.7) are recorde
 numbers follow [Semantic Versioning](https://semver.org/).
 
 Each version's section is also its release notes: `node tools/release-notes.mjs <version>`
-prints it, and the installer workflow uses it for the release in the downloads
-repository, where the app's "What's new" reads it.
+prints it, and the installer workflow uses it for the release, where the app's
+"What's new" reads it.
+
+## [2.8.1] - 2026-12-01
+
+### Changed
+
+- **Cite this software** (File info tab of a run) names the authors and gives
+  the DOI of the archived software, in the text and in the BibTeX entry. A row
+  of tags shows the version, the licence, the DOI and the source code; the
+  last two open in the browser. A run report's "How to cite" follows.
+- **ElectroFISH is open source**, released under the MIT licence. The source
+  code and the installers are together at
+  [github.com/zod1ach/electrofish](https://github.com/zod1ach/electrofish),
+  and each version is archived on Zenodo
+  ([doi.org/10.5281/zenodo.24720282](https://doi.org/10.5281/zenodo.24720282)).
+- The app looks for its updates in that repository from this version on.
+  Nothing changes in how an update is offered or installed.
 
 ## [2.8.0] - 2026-11-26
 

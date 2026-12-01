@@ -27,8 +27,8 @@ authors:
   - given-names: "Paul"
     family-names: "Lewin"
     affiliation: "University of Southampton"
-version: "2.8.0"
-date-released: "2026-11-26"
+version: "2.8.1"
+date-released: "2026-12-01"
 license: MIT
 doi: "10.5281/zenodo.24720282"
 repository-code: "https://github.com/zod1ach/electrofish"
