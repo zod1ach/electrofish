@@ -1,5 +1,12 @@
 # ElectroFISH
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720282.svg)](https://doi.org/10.5281/zenodo.24720282)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE.md)
+[![Release](https://img.shields.io/github/v/release/zod1ach/electrofish?label=release)](https://github.com/zod1ach/electrofish/releases/latest)
+[![Tests](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml/badge.svg)](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/zod1ach/em-calculator-downloads/releases/latest)
+[![Download](https://img.shields.io/badge/download-installers-brightgreen.svg)](https://github.com/zod1ach/em-calculator-downloads/releases/latest)
+
 ElectroFISH (ELECTROmagnetic Field Investigation of Submarine High voltage
 cables) computes the magnetic and electric fields around subsea power cables.
 Up to version 2.7 it was called EM Calculator. It was developed in the Electrical Power Engineering
@@ -8,6 +15,8 @@ group at the University of Southampton and is based on the group's MATLAB models
 It is a desktop application for Windows and macOS: a React interface and a Python
 (FastAPI) calculation engine, packaged together with Electron. Everything is
 calculated locally. The only network access is the optional MapTiler basemap.
+
+![The magnetic field map of a three-core HVAC cable in ElectroFISH](frontend/public/manual/img/hvac-plots.png)
 
 New to the app? The user manual
 ([`frontend/public/manual/index.html`](frontend/public/manual/index.html)) walks

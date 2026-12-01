@@ -1,11 +1,9 @@
 /**
  * How to cite this software, built from one constant.
  *
- * `authors` is deliberately empty. Who to credit is for the people who wrote
- * the models and the software to decide, and an invented list would be worse
- * than a visible gap: until it is filled in, every form shows
- * `AUTHORS_PLACEHOLDER` where the names go. Fill it in here and the File info
- * tab, the run report and the BibTeX entry all follow.
+ * The File info tab, the run report and the BibTeX entry all read
+ * `SOFTWARE_CITATION`. A citation with no authors shows `AUTHORS_PLACEHOLDER`
+ * where the names go, so a gap is visible and never guessed.
  */
 
 import { get } from "./http";
@@ -15,13 +13,34 @@ export interface SoftwareCitation {
   /** "Given Family" names, in citation order. */
   authors: readonly string[];
   institution: string;
+  /** The archive's DOI for all versions (it resolves to the newest one). */
+  doi?: string;
+  /** Where the source code is published. */
+  repository?: string;
+  /** The licence the source is released under, as an SPDX identifier. */
+  licence?: string;
 }
 
 export const SOFTWARE_CITATION: SoftwareCitation = {
   title: "ElectroFISH",
-  authors: [],
+  authors: [
+    "Joanna Rzempoluch",
+    "Sunny Chaudhary",
+    "George Callender",
+    "Kevin Goddard",
+    "Justin Dix",
+    "Paul Lewin",
+  ],
   institution: "University of Southampton, Electrical Power Engineering group",
+  doi: "10.5281/zenodo.24720282",
+  repository: "https://github.com/zod1ach/electrofish",
+  licence: "MIT",
 };
+
+/** The address a DOI resolves at. */
+export function doiUrl(doi: string): string {
+  return `https://doi.org/${doi}`;
+}
 
 /** Stands in for the authors until `SOFTWARE_CITATION.authors` is filled in. */
 export const AUTHORS_PLACEHOLDER = "[Authors]";
@@ -60,7 +79,8 @@ function yearOf(facts: CitationFacts): number {
 
 /** The citation as one line of text, in an author–date style. */
 export function citationText(facts: CitationFacts = {}, citation: SoftwareCitation = SOFTWARE_CITATION): string {
-  return `${authorList(citation)} (${yearOf(facts)}). ${citation.title} (version ${versionOf(facts)}) [Computer software]. ${citation.institution}.`;
+  const text = `${authorList(citation)} (${yearOf(facts)}). ${citation.title} (version ${versionOf(facts)}) [Computer software]. ${citation.institution}.`;
+  return citation.doi ? `${text} ${doiUrl(citation.doi)}` : text;
 }
 
 /** Characters BibTeX treats as commands, escaped so they print as written. */
@@ -99,6 +119,9 @@ export function citationBibtex(facts: CitationFacts = {}, citation: SoftwareCita
     ["howpublished", bibtexEscape(citation.institution)],
     ["note", `Computer software, version ${bibtexEscape(version)}`],
   ];
+  if (citation.doi) {
+    fields.push(["doi", citation.doi], ["url", doiUrl(citation.doi)]);
+  }
   const width = Math.max(...fields.map(([name]) => name.length));
   const body = fields.map(([name, value]) => `  ${name.padEnd(width)} = {${value}},`).join("\n");
   return `@misc{${key},\n${body}\n}`;

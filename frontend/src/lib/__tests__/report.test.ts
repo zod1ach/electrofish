@@ -397,7 +397,9 @@ describe("the report of a run", () => {
     expect(html).toContain("summed over 10 harmonics");
     expect(html).toContain("Assumptions");
     expect(html).toContain("@misc{electrofish2026,");
-    expect(html).toContain("replace [Authors] before citing");
+    expect(html).toContain("Joanna Rzempoluch");
+    expect(html).not.toContain("[Authors]");
+    expect(html).toContain("https://doi.org/10.5281/zenodo.");
     expect(html).toContain("Peak resultant |B|");
   });
 
