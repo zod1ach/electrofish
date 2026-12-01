@@ -1,0 +1,692 @@
+{
+  "groups": [
+    "Get started",
+    "Model a cable",
+    "Run and read results",
+    "Routes and areas",
+    "Compare and study",
+    "Figures and export",
+    "Projects and data",
+    "Settings and help"
+  ],
+  "tasks": [
+    {
+      "id": "learn-way-round",
+      "want": "Learn my way round",
+      "group": "Get started",
+      "keywords": ["tour", "start", "beginner", "first time", "layout", "screen", "where", "overview", "new user"],
+      "mode": "basic",
+      "summary": "A short walk round the screen, and where the models, the runs and the help are.",
+      "outcome": "You know where to add a model, start a run and find help.",
+      "manual": "first-look",
+      "steps": [
+        { "text": "Open the Help menu, the question mark at the top right, and choose Take the tour.", "anchor": "help" },
+        { "text": "The sidebar on the left holds the project's models: cables, WMM models and bathymetry areas. Your runs are listed below them.", "anchor": "sidebar" },
+        { "text": "The plus button beside a section adds a model file. A file holds the inputs and computes nothing by itself.", "anchor": "add-cable" },
+        { "text": "New run in the top bar sets up an analysis on any of your files.", "anchor": "new-run" },
+        { "text": "Rest the pointer on any control to see what it does. Preferences, the sliders button, turns these tips off.", "anchor": "preferences" },
+        { "text": "Press Ctrl and / together (⌘ and / on a Mac) at any time to come back to I want to…" }
+      ],
+      "related": ["choose-mode", "example-project", "parameter-help"]
+    },
+    {
+      "id": "choose-mode",
+      "want": "Decide between Basic and Advanced",
+      "group": "Get started",
+      "keywords": ["basic", "advanced", "mode", "simple", "hide", "show", "more tools", "switch", "options"],
+      "mode": "basic",
+      "summary": "Basic shows the essentials and Advanced shows every option, plot tool and analysis. Switching changes nothing in the project, only what is shown.",
+      "outcome": "The project shown in the mode that suits the job.",
+      "manual": "modes",
+      "steps": [
+        { "text": "Find the Basic | Advanced switch in the top bar of a project.", "anchor": "mode" },
+        { "text": "Basic lets you make and edit every kind of file, run AC and DC cross-sections, the Earth's field and the seabed map with a few options, and read the standard plots and headline results." },
+        { "text": "Advanced adds route profiles, area maps, batches and sensitivity studies, every option and plot, Analyse, Measure, the colour panel, figures for papers, reports and the route explorer's tools." },
+        { "text": "Press either side of the switch at any time. Each project remembers its own mode.", "anchor": "mode" },
+        { "text": "A task here marked Advanced offers a Switch to Advanced button while the project is in Basic." }
+      ],
+      "related": ["learn-way-round"]
+    },
+    {
+      "id": "example-project",
+      "want": "Try the app with the example project",
+      "group": "Get started",
+      "keywords": ["example", "demo", "sample", "try", "north sea", "explore", "ready-made"],
+      "mode": "basic",
+      "summary": "A ready-made North Sea study with cables, a route, an area and finished runs, to explore before you build your own.",
+      "outcome": "A project you can open, change and run without typing anything first.",
+      "manual": "projects",
+      "steps": [
+        { "text": "Go to the projects page with Projects at the left of the top bar." },
+        { "text": "Press Example project. The project is made and opened for you." },
+        { "text": "Click a run under Runs in the sidebar to see its plots and results.", "anchor": "runs" },
+        { "text": "Click a file to see its inputs. Change a value, press Save, then press the play button on its row to run it.", "anchor": "file-row" },
+        { "text": "The example is an ordinary project. Change it freely, or delete it from the projects page when you are done." }
+      ],
+      "related": ["learn-way-round", "ac-field", "route-study"]
+    },
+    {
+      "id": "ac-field",
+      "want": "Calculate the field around an AC cable",
+      "group": "Model a cable",
+      "keywords": ["hvac", "ac", "three-core", "magnetic field", "electric field", "|b|", "|e|", "cross-section", "emf", "export cable", "array cable"],
+      "mode": "basic",
+      "summary": "The magnetic and electric field around a three-core HVAC cable, as maps and profiles.",
+      "outcome": "Maps of |B| and |E| around the cable, the field against distance, the peak field and how far each level reaches.",
+      "manual": "hvac",
+      "steps": [
+        { "text": "Press the plus button beside Cable models and choose HVAC cable.", "anchor": "add-cable" },
+        { "text": "Enter the cable's geometry, sheath, current and frequency. The i beside each field explains it, and the drawing follows your values." },
+        { "text": "Press Save at the top of the form." },
+        { "text": "Press the play button on the cable's row, or New run, and choose Cross-section field map.", "anchor": "new-run" },
+        { "text": "Type the levels to report in |B| levels if you like.", "anchor": "run-options" },
+        { "text": "Press Run. The plots and results appear underneath when it finishes.", "anchor": "run-button" },
+        { "text": "Plots shows the maps and profiles, and Results the peak field and how far each level reaches.", "anchor": "run-tabs" }
+      ],
+      "related": ["armour", "burial", "reach", "seabed-field"]
+    },
+    {
+      "id": "dc-field",
+      "want": "Calculate the field around a DC cable",
+      "group": "Model a cable",
+      "keywords": ["hvdc", "dc", "bipole", "monopole", "return cable", "earth's field", "compass", "magnetometer", "perturbation", "anomaly"],
+      "mode": "basic",
+      "summary": "How a DC bipole or monopole changes the Earth's magnetic field around it, in strength and in direction.",
+      "outcome": "Maps of the cable's own field and of the change in the Earth's field, profiles above the cable and the peak field.",
+      "manual": "dc",
+      "steps": [
+        { "text": "Press the plus button beside Cable models and choose DC cable.", "anchor": "add-cable" },
+        { "text": "Choose the cable configuration: a bipole, a monopole, or a monopole with a return cable." },
+        { "text": "Switch on Include under Background geomagnetic field to see the change in the Earth's field (a new file in a Basic project starts with it off, giving the cable's own field only). Then, in the Location section, place the cable on the map or type its latitude and longitude, and set a date. The Earth's field there is looked up for you." },
+        { "text": "Set the current and the Cable azimuth (α), the compass bearing of the cable, then press Save." },
+        { "text": "Press the play button on the cable's row, or New run, and choose Cross-section field map. Press Run.", "anchor": "new-run" },
+        { "text": "Plots shows the cable's field and how it changes the Earth's field. Results gives the peak field and how far each level reaches.", "anchor": "run-tabs" }
+      ],
+      "related": ["burial", "route-study", "area-map"]
+    },
+    {
+      "id": "armour",
+      "want": "Add magnetic armour to an AC cable",
+      "group": "Model a cable",
+      "keywords": ["armour", "armor", "steel wires", "magnetic", "permeability", "μr", "shielding", "reduction factor"],
+      "mode": "basic",
+      "summary": "Steel wire armour reduces the magnetic field outside an AC cable. The app models it from the wires' size, lay length and magnetic properties. Armour that is not magnetic needs no armour model.",
+      "outcome": "The same maps and results as an unarmoured cable, with the armour's reduction included.",
+      "manual": "hvac-model",
+      "steps": [
+        { "text": "Click an HVAC cable in the sidebar to open it, or add one with the plus button beside Cable models.", "anchor": "file-row" },
+        { "text": "Turn on the Magnetic armour switch in the Magnetic armour section, or choose CIGRE case 2 in Start from to fill in an armoured array cable." },
+        { "text": "Enter the number of armour wires, the wire diameter, the armour diameter, the armour lay length, the wires' permeability (μr) and the armour electrical conductivity." },
+        { "text": "Press Save, then run Cross-section field map on the cable.", "anchor": "new-run" },
+        { "text": "To see what the armour changes, open Analyse on a plot and choose Compare with another run…", "advanced": true }
+      ],
+      "related": ["ac-field", "compare-runs"]
+    },
+    {
+      "id": "burial",
+      "want": "Bury a cable and set the water depth",
+      "group": "Model a cable",
+      "keywords": ["buried", "burial", "depth", "seabed", "water depth", "sea surface", "sediment", "installation", "trench"],
+      "mode": "basic",
+      "summary": "Put the cable under the seabed and give the depth of water above it, so the plots show the seabed and the sea surface.",
+      "outcome": "Cross-sections with the seabed and the sea surface drawn, the field along the seabed, and the field followed up to the sea surface.",
+      "manual": "models",
+      "steps": [
+        { "text": "Open the cable file from the sidebar.", "anchor": "file-row" },
+        { "text": "In the Installation section, turn on Buried and enter the Burial depth, from the seabed down to the cable's centre." },
+        { "text": "Enter the Water depth, the depth of water above the seabed at the cable. The diagram labels the air, the sea surface, the water, the seabed, the sediment and the cable." },
+        { "text": "Press Save." },
+        { "text": "Run Cross-section field map. The run's Water depth starts at the file's value and can be changed in the options.", "anchor": "new-run" },
+        { "text": "Results shows the seabed above each level and the field above the cable, up to the sea surface.", "anchor": "run-tabs" }
+      ],
+      "related": ["seabed-field", "ac-field", "dc-field"]
+    },
+    {
+      "id": "units-input",
+      "want": "Type a value in millimetres or another unit",
+      "group": "Model a cable",
+      "keywords": ["unit", "mm", "millimetre", "cm", "km", "ka", "convert", "input", "metre", "kiloamp"],
+      "mode": "basic",
+      "summary": "Each number box has a unit picker, so you can type a value in the unit you have it in.",
+      "outcome": "The value you typed, stored in the file's own unit.",
+      "manual": "units-input",
+      "steps": [
+        { "text": "Open a model file from the sidebar.", "anchor": "file-row" },
+        { "text": "Press the unit at the right of a number box, such as m, to open its unit picker." },
+        { "text": "Choose the unit you want, for example mm. The number in the box converts to it." },
+        { "text": "Type your value in that unit." },
+        { "text": "Press Save. The stored value does not depend on the unit you typed in, so runs and batches are unaffected." }
+      ],
+      "related": ["display-units", "parameter-help"]
+    },
+    {
+      "id": "parameter-help",
+      "want": "Check what a parameter means",
+      "group": "Model a cable",
+      "keywords": ["parameter", "meaning", "explain", "definition", "glossary", "info", "what is", "term"],
+      "mode": "basic",
+      "summary": "Every parameter and term in the app is explained where you see it.",
+      "outcome": "A plain explanation of the parameter, its unit and how it is used.",
+      "manual": "help",
+      "steps": [
+        { "text": "Press the i beside a parameter's name in a form for a full explanation." },
+        { "text": "Rest the pointer on any control, label or result for a short tip." },
+        { "text": "Open the Help menu and choose Glossary for the terms used in plots and results. Type in its box to search.", "anchor": "help" },
+        { "text": "The manual's Models chapter describes every kind of file and its parameters." }
+      ],
+      "related": ["units-input", "learn-way-round"]
+    },
+    {
+      "id": "reach",
+      "want": "Find how far the field reaches a given level",
+      "group": "Run and read results",
+      "keywords": ["distance", "level", "reach", "how far", "limit", "exposure", "icnirp", "µt", "falls to"],
+      "mode": "basic",
+      "summary": "The distance at which the field falls to a level you choose, in any direction from the cable.",
+      "outcome": "A table of the distance to each level, and the seabed width above each level.",
+      "manual": "hvac",
+      "steps": [
+        { "text": "Press the play button on a cable's row, or New run, and choose Cross-section field map.", "anchor": "new-run" },
+        { "text": "Type the levels you want in |B| levels, separated by commas, for example 1, 10, 100.", "anchor": "run-options" },
+        { "text": "Press Run.", "anchor": "run-button" },
+        { "text": "Open Results. Distance to each level gives how far each level reaches.", "anchor": "run-tabs" },
+        { "text": "A level shown as not reached lies beyond the distance searched. Widen the window in the options and run again." }
+      ],
+      "related": ["seabed-field", "threshold"]
+    },
+    {
+      "id": "seabed-field",
+      "want": "See the field at the seabed and above the cable",
+      "group": "Run and read results",
+      "keywords": ["seabed", "above", "sea surface", "vertical", "profile", "fish", "water column", "exposure"],
+      "mode": "basic",
+      "summary": "The field along the seabed across the cable, and straight up through the water to the sea surface.",
+      "outcome": "Profiles along the seabed and above the cable, with the seabed width above each level.",
+      "manual": "hvac",
+      "steps": [
+        { "text": "Make the cable buried and give its water depth, as in Bury a cable and set the water depth.", "anchor": "file-row" },
+        { "text": "Run Cross-section field map on it, and check the Water depth in the options.", "anchor": "new-run" },
+        { "text": "In Plots, the profiles along the seabed show the field across the cable at the seabed.", "anchor": "run-tabs" },
+        { "text": "In Results, Seabed above each level gives the width of seabed above each level, and Field above the cable the field straight up to the sea surface." }
+      ],
+      "related": ["burial", "reach"]
+    },
+    {
+      "id": "read-value",
+      "want": "Read a value off a plot",
+      "group": "Run and read results",
+      "keywords": ["value", "read", "hover", "probe", "pin", "cursor", "number", "readout"],
+      "mode": "basic",
+      "summary": "The value under the pointer, with its units, on any plot.",
+      "outcome": "Values read off the plot, and pins that keep them in view.",
+      "manual": "reading",
+      "steps": [
+        { "text": "Rest the pointer on the plot. The strip under it shows x, y and the value there, with units.", "anchor": "plot-toolbar" },
+        { "text": "Click to pin a value to the plot. Pins stay while you zoom." },
+        { "text": "Press Clear pins and measurement, in the view bar, to remove them." },
+        { "text": "For values worked out exactly at points you choose, open Analyse and choose Values at points…", "advanced": true }
+      ],
+      "related": ["zoom", "exact-values"]
+    },
+    {
+      "id": "zoom",
+      "want": "Zoom in on part of a plot",
+      "group": "Run and read results",
+      "keywords": ["zoom", "pan", "enlarge", "magnify", "reset", "box", "scroll", "bigger"],
+      "mode": "basic",
+      "summary": "Zoom and pan any plot with the mouse or the view bar.",
+      "outcome": "The part of the plot you need, at the scale you need.",
+      "manual": "reading",
+      "steps": [
+        { "text": "Scroll over the plot to zoom in and out about the pointer.", "anchor": "plot-toolbar" },
+        { "text": "Drag to pan, or choose Box zoom in the view bar and drag a rectangle round the part you want." },
+        { "text": "Zoom in and Zoom out in the view bar zoom about the centre." },
+        { "text": "Double-click the plot, or press Reset view, to see the whole plot again." },
+        { "text": "Pop out, beside Export, opens the plot in its own window to see it larger.", "anchor": "plot-actions", "advanced": true }
+      ],
+      "related": ["read-value", "colours"]
+    },
+    {
+      "id": "colours",
+      "want": "Change the colours or use a logarithmic scale",
+      "group": "Run and read results",
+      "keywords": ["colour", "color", "log", "logarithmic", "palette", "colormap", "range", "scale"],
+      "mode": "basic",
+      "summary": "Show a map's colours on a logarithmic scale, and choose the palette and the range.",
+      "outcome": "A map whose colours show the range you care about.",
+      "manual": "reading",
+      "steps": [
+        { "text": "On a map, press Log colour in the view bar to switch between a linear and a logarithmic colour scale.", "anchor": "plot-toolbar" },
+        { "text": "On a line plot, Log y does the same for the y axis." },
+        { "text": "Press Colours in the view bar to choose the colormap and the range of the colour bar.", "advanced": true },
+        { "text": "Export then Image (PNG) saves the plot with the colours you chose.", "anchor": "plot-actions" }
+      ],
+      "related": ["contours", "zoom", "save-plot"]
+    },
+    {
+      "id": "contours",
+      "want": "Set my own contour levels",
+      "group": "Run and read results",
+      "keywords": ["contour", "isoline", "level", "lines", "label", "custom"],
+      "mode": "advanced",
+      "summary": "Contour lines drawn at the levels you choose, labelled if you like.",
+      "outcome": "Contours at your levels on the map, carried into figures for papers.",
+      "manual": "contours",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "On a map, press Colours in the view bar.", "anchor": "plot-toolbar" },
+        { "text": "Under Contours, choose Custom." },
+        { "text": "Type the levels separated by commas, such as 1, 10, 100, or a range written as start:step:stop, such as 0:5:50." },
+        { "text": "Turn on Label the levels to write each level on its line." },
+        { "text": "Figures for papers made from the plot keep your contours." }
+      ],
+      "related": ["colours", "make-figure"]
+    },
+    {
+      "id": "rerun",
+      "want": "Re-run after changing a file",
+      "group": "Run and read results",
+      "keywords": ["re-run", "rerun", "again", "update", "changed", "edit", "repeat", "new values"],
+      "mode": "basic",
+      "summary": "A run keeps the inputs it used, so a changed file needs a new run.",
+      "outcome": "A new run with the file's new values, beside the old one.",
+      "manual": "runs",
+      "steps": [
+        { "text": "Open the file from the sidebar, change the values and press Save.", "anchor": "file-row" },
+        { "text": "Press the play button on the file's row. The run builder opens with the file chosen and its new values copied in.", "anchor": "file-row" },
+        { "text": "Choose the analysis and options you used before.", "anchor": "run-analysis" },
+        { "text": "Press Run. The old run is kept, so you can compare the two.", "anchor": "run-button" },
+        { "text": "Re-run, on a stored run, repeats it with the values it used then, not the file's new values." }
+      ],
+      "related": ["compare-runs"]
+    },
+    {
+      "id": "earth-field",
+      "want": "See the Earth's magnetic field over an area or along a route",
+      "group": "Routes and areas",
+      "keywords": ["wmm", "geomagnetic", "earth", "declination", "inclination", "intensity", "world magnetic model", "grid", "line"],
+      "mode": "basic",
+      "summary": "The World Magnetic Model over an area or along a line, for a date.",
+      "outcome": "Maps or profiles of the total and horizontal intensity, the declination and the inclination.",
+      "manual": "geomagnetic",
+      "steps": [
+        { "text": "Press the plus button beside WMM models and choose WMM grid for an area, or WMM line for a route.", "anchor": "add-wmm" },
+        { "text": "Draw the area or click the route on the map, or type the bounds or the points. Set a date and press Save." },
+        { "text": "Press the play button on the file's row and choose Geomagnetic grid map or Geomagnetic route profile.", "anchor": "file-row" },
+        { "text": "Press Run, then read the maps or the profiles in Plots.", "anchor": "run-button" },
+        { "text": "Dates must fall between 1 January 2025 and 31 December 2029, the years WMM2025 covers." }
+      ],
+      "related": ["seabed-map", "route-study", "map-figure"]
+    },
+    {
+      "id": "seabed-map",
+      "want": "Map the seabed of an area",
+      "group": "Routes and areas",
+      "keywords": ["bathymetry", "seabed", "depth", "relief", "coast", "elevation", "etopo", "sea floor"],
+      "mode": "basic",
+      "summary": "Water depth and land height from the world relief model built into the app.",
+      "outcome": "A relief map of the area with the coastline drawn.",
+      "manual": "seabed",
+      "steps": [
+        { "text": "Press the plus button beside Bathymetry in the sidebar.", "anchor": "sidebar" },
+        { "text": "Type the area's bounds, or choose Fit to a route to fit them round a WMM line. The preview shows the area." },
+        { "text": "Press Save." },
+        { "text": "Press the play button on the area's row and choose Bathymetry map. Press Run.", "anchor": "file-row" }
+      ],
+      "related": ["map-figure", "route-study"]
+    },
+    {
+      "id": "route-study",
+      "want": "Study a DC cable along a route",
+      "group": "Routes and areas",
+      "keywords": ["route", "route profile", "corridor", "along", "explorer", "3d", "heading", "compass deviation", "km"],
+      "mode": "advanced",
+      "summary": "The cable laid along a real route, with the Earth's field, the heading and the seabed depth at every point.",
+      "outcome": "Corridor maps along the whole route, the cross-section at any point, 3D views and a summary by distance.",
+      "manual": "route",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Make a WMM line for the route: press the plus button beside WMM models, choose WMM line, then click the route on the map or use Import CSV…", "anchor": "add-wmm" },
+        { "text": "Press New run, then choose your DC cable as the input and Route profile as the analysis.", "anchor": "new-run" },
+        { "text": "Choose the route as the WMM line file. Set stretches of burial and a sensor level if you need them, then press Run.", "anchor": "run-options" },
+        { "text": "In the route explorer, choose the level and the quantity, then move along the route with the slider or Play." },
+        { "text": "The cross-section at the chosen point shows beside the corridor map. Map, 3D and Close-up show the route in other ways." },
+        { "text": "Below the explorer, the profiles along the route and the summary by distance save as CSV." }
+      ],
+      "related": ["compare-points", "area-map", "earth-field"]
+    },
+    {
+      "id": "compare-points",
+      "want": "Compare two points on a route",
+      "group": "Routes and areas",
+      "keywords": ["compare", "two points", "a and b", "pin", "route", "difference"],
+      "mode": "advanced",
+      "summary": "Two points of a route side by side: the conditions at each and the difference in every quantity.",
+      "outcome": "Cross-sections at both points, their difference, and a table of the conditions at each.",
+      "manual": "route",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Open a route profile run from Runs in the sidebar.", "anchor": "runs" },
+        { "text": "Move to the first point with the slider and press Pin as A." },
+        { "text": "Move to the second point and press Compare A and B." },
+        { "text": "Choose Seabed or Sea surface, then the tab of a quantity that differs." }
+      ],
+      "related": ["route-study"]
+    },
+    {
+      "id": "area-map",
+      "want": "Find where a route would disturb the field least",
+      "group": "Routes and areas",
+      "keywords": ["area map", "where", "siting", "planning", "worst heading", "disturbance", "deviation", "best place", "route"],
+      "mode": "advanced",
+      "summary": "The same DC cable placed at every point of an area, to see where it would disturb the seabed field and compasses least.",
+      "outcome": "Maps of the disturbed seabed width, the compass deviation and the cable's field at the sea surface, and the worst heading at each point.",
+      "manual": "area",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Press the plus button beside WMM models, choose WMM grid and draw the area.", "anchor": "add-wmm" },
+        { "text": "Press New run, then choose your DC cable as the input, Area map as the analysis and the area as the WMM grid file.", "anchor": "new-run" },
+        { "text": "Choose the Resolution, and Worst at each point under Cable heading to try every heading. Press Run.", "anchor": "run-options" },
+        { "text": "Read the maps in Plots, and the largest values and where they are in Results.", "anchor": "run-tabs" }
+      ],
+      "related": ["route-study", "earth-field"]
+    },
+    {
+      "id": "slice",
+      "want": "Take a slice or profile through a map",
+      "group": "Compare and study",
+      "keywords": ["slice", "profile", "line", "cut", "section", "along", "circle", "measure"],
+      "mode": "advanced",
+      "summary": "The values along a line, a ray from the centre or a circle round the cable, as a line plot.",
+      "outcome": "A derived view kept with the run, under the plots.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "On a map, open Analyse and choose Slice along a line…", "anchor": "plot-actions" },
+        { "text": "Choose a horizontal or vertical line, a ray from the centre or a circle, and where it goes. Clicking the map places it." },
+        { "text": "Press Add to derived views. The result is kept with the run, under the plots." },
+        { "text": "For a quick look, choose Measure in the view bar and drag a line. Profile and CSV then appear in the strip under the plot.", "anchor": "plot-toolbar" }
+      ],
+      "related": ["threshold", "exact-values"]
+    },
+    {
+      "id": "threshold",
+      "want": "Find the area above a threshold",
+      "group": "Compare and study",
+      "keywords": ["threshold", "area", "above", "exceed", "limit", "share", "mask", "icnirp"],
+      "mode": "advanced",
+      "summary": "The part of a map where the field is past a level, with its area and its share of the map.",
+      "outcome": "A masked map with the share, the area and the largest and smallest values, kept with the run.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "On a map, open Analyse and choose Threshold…", "anchor": "plot-actions" },
+        { "text": "Type the level, or pick one of the reference levels offered." },
+        { "text": "The result shows the area past the level and its share of the map. Press Add to derived views to keep it." }
+      ],
+      "related": ["slice", "reach"]
+    },
+    {
+      "id": "compare-runs",
+      "want": "Compare two runs",
+      "group": "Compare and study",
+      "keywords": ["compare", "difference", "two runs", "side by side", "overlay", "versus", "before and after"],
+      "mode": "advanced",
+      "summary": "A plot beside the same plot from another run, laid over it, or as a map of the difference.",
+      "outcome": "An overlay, a difference map or plots side by side, kept with the run.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Open one of the runs from Runs in the sidebar.", "anchor": "runs" },
+        { "text": "On a plot, open Analyse and choose Compare with another run…", "anchor": "plot-actions" },
+        { "text": "Choose the other run. Runs of the same analysis are listed first." },
+        { "text": "Choose an overlay, the difference or side by side, then press Add to derived views." },
+        { "text": "Compare runs, at the top of a stored run, also shows two runs side by side with their settings and results." }
+      ],
+      "related": ["slice", "rerun"]
+    },
+    {
+      "id": "exact-values",
+      "want": "Get exact values at points",
+      "group": "Compare and study",
+      "keywords": ["exact", "points", "coordinates", "values", "table", "csv", "evaluate", "sensor"],
+      "mode": "advanced",
+      "summary": "The run's model worked out exactly at points you list, not read off the map.",
+      "outcome": "A table of every quantity at your points, to save as CSV.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "On a map, open Analyse and choose Values at points…", "anchor": "plot-actions" },
+        { "text": "Type the points, x and y in metres, one point per line, such as 0.5, 0." },
+        { "text": "Press Evaluate, then Download CSV to save the table." }
+      ],
+      "related": ["read-value", "slice"]
+    },
+    {
+      "id": "batch",
+      "want": "Run many variations of a cable",
+      "group": "Compare and study",
+      "keywords": ["batch", "sweep", "variations", "parameters", "many", "range", "combinations", "parametric study"],
+      "mode": "advanced",
+      "summary": "One cable run many times with parameters changed, to see how the field follows them.",
+      "outcome": "The peak field against each parameter, a table of every run, and the plots of any single run.",
+      "manual": "batches",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Rest the pointer on a cable in the sidebar and press its batch button.", "anchor": "file-row" },
+        { "text": "Give the batch a name and a tag, and choose its type." },
+        { "text": "Choose Every combination, then the parameters to vary, each as a range or a list. The count shows how many runs it makes." },
+        { "text": "Press Generate. The batch appears under the cable." },
+        { "text": "Press the batch's play button and run Batch field sweep." },
+        { "text": "Plots shows the peak field against each parameter and Results every run. Open any run's own plots below the charts.", "anchor": "run-tabs" }
+      ],
+      "related": ["sensitivity"]
+    },
+    {
+      "id": "sensitivity",
+      "want": "Find which parameter matters most",
+      "group": "Compare and study",
+      "keywords": ["sensitivity", "tornado", "which parameter", "most important", "one at a time", "elasticity", "influence"],
+      "mode": "advanced",
+      "summary": "Each parameter changed on its own, to rank the parameters by their effect on the field.",
+      "outcome": "A tornado chart and a table of how much each parameter moves the result.",
+      "manual": "batches",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Rest the pointer on a cable in the sidebar and press its batch button.", "anchor": "file-row" },
+        { "text": "Name the batch and choose its type, then choose One at a time (sensitivity)." },
+        { "text": "Give each parameter the values to try, then press Generate." },
+        { "text": "Press the batch's play button and run Batch field sweep." },
+        { "text": "Plots shows the tornado chart, with the parameter that matters most at the top.", "anchor": "run-tabs" }
+      ],
+      "related": ["batch"]
+    },
+    {
+      "id": "save-plot",
+      "want": "Save a plot as an image or its data",
+      "group": "Figures and export",
+      "keywords": ["export", "png", "image", "csv", "data", "save", "download", "picture", "spreadsheet"],
+      "mode": "basic",
+      "summary": "Any plot as a PNG picture, or its numbers as a CSV table.",
+      "outcome": "A PNG of the plot as you see it, or a CSV file of its values.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Open Export on the plot.", "anchor": "plot-actions" },
+        { "text": "Choose Image (PNG) for a picture of the plot as it is now, zoom included." },
+        { "text": "Choose Data (CSV) for the plot's values, to open in a spreadsheet." },
+        { "text": "The tables in Results copy or save as CSV too.", "anchor": "run-tabs" }
+      ],
+      "related": ["make-figure", "report"]
+    },
+    {
+      "id": "make-figure",
+      "want": "Make a figure for a paper",
+      "group": "Figures and export",
+      "keywords": ["figure", "paper", "journal", "publication", "dpi", "print", "thesis", "report"],
+      "mode": "advanced",
+      "summary": "A plot sized, lettered and coloured for a report or a journal, on a white page.",
+      "outcome": "A PNG at the size and resolution you chose, ready to place in a document.",
+      "manual": "outputs",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Open Export on the plot and choose Figure for a report or paper…", "anchor": "plot-actions" },
+        { "text": "Choose the size, such as a single journal column, and the resolution." },
+        { "text": "Set the text, the axes and the colours. The preview on the left follows every change." },
+        { "text": "Press Save PNG, or Copy image to paste it straight into a document." }
+      ],
+      "related": ["contours", "map-figure", "save-plot"]
+    },
+    {
+      "id": "map-figure",
+      "want": "Make a map figure of a location, route or area",
+      "group": "Figures and export",
+      "keywords": ["map", "location", "site", "figure", "basemap", "route map", "area", "chart"],
+      "mode": "basic",
+      "summary": "A map of a cable's location, a route or an area for a report, on the built-in seabed map or an online basemap.",
+      "outcome": "A map figure saved as a PNG at the size and resolution you chose.",
+      "manual": "map-figures",
+      "steps": [
+        { "text": "Open a WMM grid or line, a bathymetry area or a DC cable from the sidebar.", "anchor": "file-row" },
+        { "text": "Press Map figure… On a DC cable it is in the Location section." },
+        { "text": "Choose the built-in seabed map, or an online basemap if you have added a map key." },
+        { "text": "Set the size, the text and the colours in the figure editor, then press Save PNG." },
+        { "text": "The route map of a route profile run has Map figure… too.", "advanced": true }
+      ],
+      "related": ["make-figure", "map-key", "seabed-map"]
+    },
+    {
+      "id": "report",
+      "want": "Write a report of a run",
+      "group": "Figures and export",
+      "keywords": ["report", "pdf", "html", "document", "write up", "print", "methods", "citation"],
+      "mode": "advanced",
+      "summary": "One document with the run's inputs, options, results, figures, methods and how to cite the software.",
+      "outcome": "A report saved as HTML or printed to PDF.",
+      "manual": "report",
+      "steps": [
+        { "text": "Switch to Advanced with the Basic | Advanced switch in the top bar.", "anchor": "mode" },
+        { "text": "Open the run from Runs in the sidebar.", "anchor": "runs" },
+        { "text": "Press Report, above the plots.", "anchor": "report" },
+        { "text": "Choose whether to include derived views, and the resolution of the figures." },
+        { "text": "Press Download HTML, or Print or save as PDF." }
+      ],
+      "related": ["make-figure", "save-plot"]
+    },
+    {
+      "id": "share-project",
+      "want": "Share a project with a colleague",
+      "group": "Projects and data",
+      "keywords": ["share", "send", "colleague", "export", "import", "file", "another computer", "copy"],
+      "mode": "basic",
+      "summary": "A whole project saved to one file that anyone with ElectroFISH can import.",
+      "outcome": "A project file to send, and the same project on the other computer.",
+      "manual": "projects",
+      "steps": [
+        { "text": "Open the project menu, the three dots in the top bar, and choose Export project…", "anchor": "project-menu" },
+        { "text": "Send the file it saves by email or on a shared drive." },
+        { "text": "Your colleague goes to the projects page, presses Import project… and picks the file." },
+        { "text": "The project arrives with its files, batches and runs." }
+      ],
+      "related": ["backup"]
+    },
+    {
+      "id": "backup",
+      "want": "Back up and restore my data",
+      "group": "Projects and data",
+      "keywords": ["backup", "back up", "restore", "database", "safe", "new computer", "move", "copy"],
+      "mode": "basic",
+      "summary": "Every project saved to one file, and put back from it.",
+      "outcome": "A backup file of all your projects, and your data restored from one.",
+      "manual": "data",
+      "steps": [
+        { "text": "In the desktop app's window menu, choose File then Back up data. Keep the file somewhere safe." },
+        { "text": "To put a backup back, choose File then Restore from backup and pick the file. It is checked before anything is replaced." },
+        { "text": "Restoring replaces all your projects with those in the backup. To move one project only, use Export project and Import project instead." },
+        { "text": "File then Open Data Folder shows where your data are kept." }
+      ],
+      "related": ["share-project", "undo"]
+    },
+    {
+      "id": "undo",
+      "want": "Undo a delete",
+      "group": "Projects and data",
+      "keywords": ["undo", "deleted", "mistake", "recover", "removed", "bring back"],
+      "mode": "basic",
+      "summary": "A delete waits a few seconds before it happens, so it can be taken back.",
+      "outcome": "The deleted file, batch or run back where it was.",
+      "manual": "projects",
+      "steps": [
+        { "text": "After a delete, look for the message at the bottom of the screen." },
+        { "text": "Press Undo in it within ten seconds. Nothing has been deleted yet, so everything comes back." },
+        { "text": "Once the message has gone the delete is final, but a backup made earlier still holds it." }
+      ],
+      "related": ["backup"]
+    },
+    {
+      "id": "display-units",
+      "want": "Change the units results are shown in",
+      "group": "Settings and help",
+      "keywords": ["units", "µt", "mt", "mg", "gauss", "nt", "mv/m", "preferences", "display", "milligauss", "millitesla"],
+      "mode": "basic",
+      "summary": "Magnetic field, electric field and the Earth's field shown in the units you prefer.",
+      "outcome": "Plots, results, figures and exported files in your units. Stored runs are not changed.",
+      "manual": "preferences",
+      "steps": [
+        { "text": "Press Preferences, the sliders button in the top bar.", "anchor": "preferences" },
+        { "text": "Choose the units for Magnetic flux density, Electric field and Earth's field." },
+        { "text": "Close the dialog. Every plot, table, figure and export now uses them." },
+        { "text": "To type one value in another unit, use the unit picker in its number box instead." }
+      ],
+      "related": ["units-input"]
+    },
+    {
+      "id": "hover-help",
+      "want": "Turn hover help off or on",
+      "group": "Settings and help",
+      "keywords": ["tips", "tooltips", "hover", "help", "turn off", "distracting", "pop-ups"],
+      "mode": "basic",
+      "summary": "The tips that appear when the pointer rests on a control.",
+      "outcome": "Hover help on or off as you prefer. The i buttons stay either way.",
+      "manual": "help",
+      "steps": [
+        { "text": "Press Preferences, the sliders button in the top bar.", "anchor": "preferences" },
+        { "text": "Under Hover help, choose On or Off." },
+        { "text": "The i beside each parameter still opens its full explanation." }
+      ],
+      "related": ["parameter-help"]
+    },
+    {
+      "id": "map-key",
+      "want": "Add a map key",
+      "group": "Settings and help",
+      "keywords": ["map", "maptiler", "key", "background", "basemap", "blank map", "api key"],
+      "mode": "basic",
+      "summary": "Map backgrounds come from Maptiler and need a free key. The calculations do not.",
+      "outcome": "Maps with coastlines and terrain behind your routes and areas.",
+      "manual": "map-key",
+      "steps": [
+        { "text": "In the desktop app's window menu, choose Help then Get a free Maptiler key. Sign up and copy your key." },
+        { "text": "Press Map key, the key button in the top bar, or Set map key on any map." },
+        { "text": "Paste the key and press Save and reload. The key is kept on this computer only." }
+      ],
+      "related": ["map-figure"]
+    },
+    {
+      "id": "update",
+      "want": "Update the app",
+      "group": "Settings and help",
+      "keywords": ["update", "new version", "upgrade", "release notes", "what's new", "install", "latest"],
+      "mode": "basic",
+      "summary": "The desktop app tells you when a new version is out, with its release notes.",
+      "outcome": "The latest version installed, and a note of what changed.",
+      "manual": "updates",
+      "steps": [
+        { "text": "Open the Help menu and choose Check for updates.", "anchor": "help" },
+        { "text": "When a new version is out, the app says so with its release notes and how to get it." },
+        { "text": "Close the app and run the new installer. Your projects are kept." },
+        { "text": "After an update, Help then What's new shows what changed." }
+      ],
+      "related": ["backup"]
+    }
+  ]
+}

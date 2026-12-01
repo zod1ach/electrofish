@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * "Bench instrument" UI system.
+ * Tokens live in tailwind.config.js; the shared component classes below are the
+ * only sanctioned way to draw buttons, inputs, labels, chips, tabs and cards.
+ */
+
+@layer base {
+  html { color-scheme: dark; }
+  * { @apply border-rule; }
+  body {
+    @apply bg-abyss text-ink font-sans text-body antialiased;
+    font-feature-settings: "cv05" 1; /* Plex: single-storey a reads cleaner at small sizes */
+  }
+
+  /* Thin, quiet scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: #2C3A43 transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2C3A43; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: #3A4A55; background-clip: padding-box; }
+
+  /* ===== Interaction baseline =====
+     Conventional pointer affordance, one shared transition, and a keyboard-only
+     focus ring (signal lime with an abyss gap so it reads on any surface). */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role="tab"],
+  [role="option"],
+  [role="menuitem"],
+  [tabindex]:not([tabindex="-1"]) {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 120ms;
+    transition-timing-function: ease;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role="button"]:focus-visible,
+  [role="tab"]:focus-visible,
+  [role="option"]:focus-visible,
+  [role="menuitem"]:focus-visible,
+  [role="combobox"]:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #0A0E10, 0 0 0 4px rgba(204, 255, 0, 0.7);
+  }
+
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  /* Numbers line up in tables and readouts */
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── Text roles ─────────────────────────────────────────────────────────
+     Sentence case everywhere. No letter-spacing, no uppercase, nothing < 11px.
+     Single-line roles never wrap: they truncate, and the element carries a
+     `title` with the full text. */
+  .ui-title    { @apply text-title text-ink whitespace-nowrap overflow-hidden text-ellipsis; }
+  .ui-heading  { @apply text-heading text-ink whitespace-nowrap overflow-hidden text-ellipsis; }
+  .ui-label    { @apply text-label font-medium text-ink-2 whitespace-nowrap overflow-hidden text-ellipsis; }
+  .ui-meta     { @apply text-meta text-ink-3; }
+  .ui-help     { @apply text-meta text-ink-3; } /* help text MAY wrap — it is prose */
+  .ui-num      { @apply font-mono tabular-nums; }
+  .ui-truncate { @apply min-w-0 whitespace-nowrap overflow-hidden text-ellipsis; }
+
+  /* ── Surfaces ── */
+  .ui-card     { @apply rounded-lg border border-rule bg-panel; }
+  .ui-well     { @apply rounded-md border border-rule bg-sunken; }
+  .ui-divider  { @apply border-t border-rule; }
+
+  /* ── Buttons ─────────────────────────────────────────────────────────────
+     Three text-button kinds + one icon button. Labels are 1–2 words and never
+     wrap. Only `ui-btn-primary` uses the signal colour. */
+  .ui-btn {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 h-8 px-3 rounded-md
+           text-body font-medium whitespace-nowrap select-none
+           disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .ui-btn-sm   { @apply h-7 px-2.5 text-label gap-1; }
+  .ui-btn-primary   { @apply bg-signal text-signal-ink hover:bg-signal-hover; }
+  .ui-btn-secondary { @apply bg-raised text-ink border border-rule hover:border-rule-strong hover:bg-[#1C262D]; }
+  .ui-btn-ghost     { @apply text-ink-2 hover:text-ink hover:bg-raised; }
+  .ui-btn-danger    { @apply text-alert border border-alert/40 hover:bg-alert/10; }
+
+  .ui-icon-btn {
+    @apply inline-flex shrink-0 items-center justify-center h-7 w-7 rounded-md text-ink-2
+           hover:text-ink hover:bg-raised disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .ui-icon-btn[aria-pressed="true"],
+  .ui-icon-btn[data-active="true"] { @apply bg-signal/15 text-signal hover:bg-signal/20 hover:text-signal; }
+
+  /* Segmented control (e.g. Polar | Linear, Table | Grid) */
+  .ui-segmented { @apply inline-flex shrink-0 items-center rounded-md border border-rule bg-sunken p-0.5; }
+  .ui-segment {
+    @apply h-6 px-2.5 rounded-[4px] text-label font-medium text-ink-2 whitespace-nowrap hover:text-ink;
+  }
+  .ui-segment[aria-pressed="true"],
+  .ui-segment[aria-selected="true"] { @apply bg-raised text-ink; }
+
+  /* ── Form controls ── */
+  .ui-input {
+    @apply h-8 w-full min-w-0 rounded-md border border-rule bg-sunken px-2.5 text-body text-ink
+           placeholder:text-ink-3 hover:border-rule-strong focus:border-ink-3 focus:outline-none
+           disabled:opacity-60 read-only:bg-transparent read-only:border-transparent read-only:px-0;
+  }
+  .ui-input[aria-invalid="true"] { @apply border-alert/70; }
+  .ui-field     { @apply flex min-w-0 flex-col gap-1; }       /* label above control */
+  .ui-unit      { @apply text-label text-ink-3 font-mono whitespace-nowrap; }
+
+  /* ── Small things ── */
+  .ui-chip {
+    @apply inline-flex shrink-0 items-center gap-1 h-5 px-1.5 rounded-sm bg-raised text-meta
+           text-ink-2 whitespace-nowrap;
+  }
+  .ui-chip-signal { @apply bg-signal/10 text-signal; }
+  .ui-dot { @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full; }
+
+  /* ── Key caps: a key or a mouse gesture, as in "Scroll  Zoom" ── */
+  .ui-kbd {
+    @apply inline-flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded border
+           border-rule-strong bg-raised px-1.5 font-sans text-label font-medium leading-none text-ink
+           whitespace-nowrap;
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  /* ── Tabs (underline) ── */
+  .ui-tabs { @apply flex items-end gap-5 border-b border-rule; }
+  .ui-tab {
+    @apply -mb-px h-9 border-b-2 border-transparent text-body font-medium text-ink-2
+           whitespace-nowrap hover:text-ink;
+  }
+  .ui-tab[aria-selected="true"] { @apply border-signal text-ink; }
+
+  /* ── Menus / popovers ── */
+  .ui-menu {
+    @apply z-50 min-w-[180px] rounded-lg border border-rule bg-panel p-1 shadow-pop;
+  }
+  .ui-menu-item {
+    @apply flex w-full items-center gap-2 h-8 px-2.5 rounded-md text-body text-ink whitespace-nowrap
+           hover:bg-raised focus:bg-raised focus:outline-none data-[highlighted]:bg-raised
+           data-[disabled]:opacity-40;
+  }
+  .ui-menu-label { @apply px-2.5 pt-2 pb-1 text-meta text-ink-3; }
+  .ui-menu-sep   { @apply my-1 h-px bg-rule; }
+}
+
+/* Fade-in for toasts */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.35s ease-out forwards; }

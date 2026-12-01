@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ElectroFISH user manual</title>
+<meta name="description" content="A first-time user manual for ElectroFISH: what it computes, how to set up models and runs, and how to read every plot.">
+<style>
+:root {
+  --paper: #EEF2F4;
+  --sheet: #FFFFFF;
+  --ink: #10191E;
+  --ink-2: #3E4F58;
+  --ink-3: #66767F;
+  --rule: #D6DEE2;
+  --rule-strong: #BCC8CE;
+  --link: #0E6585;
+  --mark: #E0306F;
+  --mark-ink: #FFFFFF;
+  --abyss: #0A0E10;
+  --signal: #CCFF00;
+  --note: #E7F3F7;
+  --note-rule: #8EC3D5;
+  --caution: #FDF3E1;
+  --caution-rule: #E2B25A;
+  --shadow: 0 1px 2px rgba(16, 25, 30, 0.06), 0 8px 24px rgba(16, 25, 30, 0.08);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0A0E10;
+    --sheet: #10161A;
+    --ink: #E6ECEF;
+    --ink-2: #A2B1BA;
+    --ink-3: #7A8B95;
+    --rule: #1F2A31;
+    --rule-strong: #2C3A43;
+    --link: #7FD0EA;
+    --mark: #FF3D8B;
+    --note: #0F1F26;
+    --note-rule: #2C6074;
+    --caution: #221B0E;
+    --caution-rule: #7A5A1E;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0A0E10;
+  --sheet: #10161A;
+  --ink: #E6ECEF;
+  --ink-2: #A2B1BA;
+  --ink-3: #7A8B95;
+  --rule: #1F2A31;
+  --rule-strong: #2C3A43;
+  --link: #7FD0EA;
+  --mark: #FF3D8B;
+  --note: #0F1F26;
+  --note-rule: #2C6074;
+  --caution: #221B0E;
+  --caution-rule: #7A5A1E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.65 "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; border-radius: 4px; }
+code, kbd, .mono { font-family: "IBM Plex Mono", Consolas, "SFMono-Regular", monospace; font-size: 0.88em; }
+kbd {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--rule-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--sheet);
+  color: var(--ink);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ui {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ── Layout ── */
+.layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.toc {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 20px 40px 24px;
+  border-right: 1px solid var(--rule);
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.brand-dot {
+  width: 26px; height: 26px; border-radius: 7px; background: var(--signal);
+  display: grid; place-items: center; flex: none;
+}
+.brand-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid var(--abyss); }
+.brand strong { font-size: 16px; letter-spacing: -0.01em; }
+.toc .sub { margin: 0 0 18px; font-size: 13px; color: var(--ink-3); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a {
+  display: block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.toc a:hover { background: var(--sheet); color: var(--ink); }
+.toc a.active { background: var(--sheet); color: var(--ink); box-shadow: inset 3px 0 0 var(--mark); }
+.toc .part {
+  margin: 18px 0 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.toc-tools { display: flex; gap: 8px; margin-top: 22px; padding-left: 10px; }
+.toc-tools button {
+  font: inherit; font-size: 13px; color: var(--ink-2);
+  background: none; border: 1px solid var(--rule-strong); border-radius: 6px; padding: 3px 10px; cursor: pointer;
+}
+.toc-tools button:hover { color: var(--ink); background: var(--sheet); }
+.toc-toggle { display: none; }
+
+main { min-width: 0; padding: 40px 48px 120px; }
+.page { max-width: 880px; margin: 0 auto; }
+
+/* ── Cover ── */
+.cover { padding: 8px 0 36px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+.eyebrow { font-size: 13px; font-weight: 600; color: var(--mark); margin: 0 0 6px; }
+h1 { font-size: 40px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 14px; font-weight: 600; }
+.lede { font-size: 19px; line-height: 1.55; color: var(--ink-2); margin: 0 0 22px; max-width: 46em; }
+.legend-demo .m { flex: none; }
+.legend-demo {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border: 1px dashed var(--rule-strong); border-radius: 10px; font-size: 14px; color: var(--ink-2);
+}
+.make-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 26px 0 0; }
+.make {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 14px 12px;
+  text-decoration: none; color: inherit; display: block;
+}
+.make:hover { border-color: var(--rule-strong); box-shadow: var(--shadow); }
+.make b { display: block; font-size: 15px; margin-bottom: 2px; }
+.make span { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; display: block; }
+.layout-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
+.layout-2 figure.shot { margin: 12px 0; }
+
+/* ── Sections ── */
+section.chapter { padding-top: 44px; }
+h2 {
+  font-size: 28px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 600;
+  margin: 0 0 12px; padding-top: 8px;
+}
+h2 .num { color: var(--ink-3); font-weight: 400; margin-right: 10px; font-variant-numeric: tabular-nums; }
+h3 { font-size: 20px; line-height: 1.3; margin: 34px 0 8px; font-weight: 600; }
+h4 { font-size: 16px; margin: 22px 0 4px; font-weight: 600; }
+p { margin: 0 0 14px; }
+.chapter > p:first-of-type { font-size: 17px; color: var(--ink-2); }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin: 3px 0; }
+
+/* Numbered steps */
+ol.steps { list-style: none; padding: 0; counter-reset: step; }
+ol.steps > li {
+  counter-increment: step; position: relative; padding: 0 0 0 40px; margin: 0 0 10px;
+}
+ol.steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 1px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1.5px solid var(--ink-3); color: var(--ink-2);
+  display: grid; place-items: center; font-size: 13px; font-weight: 600;
+}
+
+/* Marker badge used in text and legends: the same pink as in the pictures */
+.m {
+  display: inline-grid; place-items: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--mark); color: var(--mark-ink);
+  font: 700 12px/1 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  vertical-align: 2px; margin: 0 2px;
+  box-shadow: 0 0 0 2px var(--sheet);
+}
+
+/* ── Figures ── */
+figure.shot { margin: 22px 0 26px; }
+.frame {
+  background: var(--abyss);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--rule-strong);
+  cursor: zoom-in;
+  display: block;
+  padding: 0;
+  width: 100%;
+}
+.frame img { display: block; width: 100%; height: auto; }
+.shot.small .frame { width: auto; max-width: 100%; display: inline-block; }
+.shot.small .frame img { width: auto; max-width: 100%; }
+figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+figcaption b { color: var(--ink); }
+ol.keys {
+  list-style: none; padding: 0; margin: 12px 0 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 22px;
+  counter-reset: key;
+}
+ol.keys.one { grid-template-columns: minmax(0, 1fr); }
+ol.keys li {
+  counter-increment: key; position: relative; padding-left: 32px; font-size: 14.5px; line-height: 1.5; margin: 0;
+}
+ol.keys li::before {
+  content: counter(key); position: absolute; left: 0; top: 0;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--mark); color: var(--mark-ink);
+  display: grid; place-items: center; font-weight: 700; font-size: 12px;
+}
+
+/* ── Plot glossary cards ── */
+.plots { display: grid; gap: 10px; margin: 14px 0 20px; }
+.plot {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px;
+}
+.plot b { display: block; font-size: 15px; }
+.plot p { margin: 4px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.plot .look { font-size: 13.5px; color: var(--ink-3); margin-top: 6px; }
+
+/* ── Notes ── */
+.note, .caution {
+  border-left: 3px solid var(--note-rule); background: var(--note);
+  padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; font-size: 15px;
+}
+.caution { border-color: var(--caution-rule); background: var(--caution); }
+.note > :last-child, .caution > :last-child { margin-bottom: 0; }
+.note b:first-child, .caution b:first-child { display: block; margin-bottom: 2px; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 13.5px; }
+.table-wrap { overflow-x: auto; }
+
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 10px 0 20px; font-size: 15px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--ink-2); }
+
+.back { font-size: 13px; margin-top: 18px; }
+footer.end { margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--ink-3); }
+
+/* ── Picture viewer ── */
+dialog.viewer {
+  border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; overflow: auto;
+}
+dialog.viewer::backdrop { background: rgba(5, 8, 10, 0.86); }
+dialog.viewer img { display: block; max-width: none; border-radius: 8px; cursor: zoom-out; }
+dialog.viewer .close {
+  position: fixed; top: 14px; right: 18px; font: 600 14px/1 "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--sheet); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 8px 12px; cursor: pointer;
+}
+
+/* ── I want to… ── */
+.want-filter { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; }
+.want-filter label { font-size: 14px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.want-filter input {
+  flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--ink);
+  background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 7px 12px;
+}
+.want-none { color: var(--ink-2); font-size: 15px; }
+.want-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin: 10px 0 24px; }
+.want-group h3 { font-size: 15px; margin: 14px 0 4px; color: var(--ink-2); }
+.want-group ul { list-style: none; padding: 0; margin: 0; }
+.want-group li { margin: 2px 0; font-size: 15px; }
+.want-tag {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--rule-strong);
+  font-size: 12px; font-weight: 600; color: var(--ink-3); vertical-align: 1px; white-space: nowrap;
+}
+details.want {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 0 16px; margin: 8px 0;
+}
+details.want > summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 16px; }
+details.want[open] > summary { border-bottom: 1px solid var(--rule); margin-bottom: 12px; }
+details.want > :last-child { margin-bottom: 12px; }
+
+/* ── Narrow screens ── */
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .toc {
+    position: fixed; inset: 0 auto 0 0; width: min(320px, 86vw); z-index: 20; background: var(--paper);
+    transform: translateX(-102%); transition: transform 160ms ease; box-shadow: var(--shadow);
+  }
+  body.toc-open .toc { transform: none; }
+  .toc-toggle {
+    display: inline-flex; position: sticky; top: 10px; z-index: 10; margin: 10px 16px 0;
+    font: 600 14px/1 "IBM Plex Sans", system-ui, sans-serif; color: var(--ink);
+    background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: 8px; padding: 9px 12px; cursor: pointer;
+  }
+  main { padding: 18px 16px 80px; }
+  h1 { font-size: 30px; }
+  .make-grid, .layout-2, .want-index { grid-template-columns: minmax(0, 1fr); }
+  ol.keys { grid-template-columns: minmax(0, 1fr); }
+  dl.terms { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  .toc, .toc-toggle, dialog.viewer { display: none !important; }
+  .layout { display: block; }
+  main { padding: 0; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  section.chapter { break-before: page; }
+  .want-filter, .want-index { display: none; }
+  figure.shot { break-inside: avoid; }
+  .frame { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<button class="toc-toggle" type="button" aria-controls="toc" aria-expanded="false">Contents</button>
+<div class="layout">
+
+<nav class="toc" id="toc" aria-label="Contents">
+  <div class="brand"><span class="brand-dot" aria-hidden="true"></span><strong>ElectroFISH</strong></div>
+  <p class="sub">User manual for version 2.7</p>
+  <ol>
+    <li><a href="#start">What ElectroFISH does</a></li>
+    <li class="part">Quick answers</li>
+    <li><a href="#i-want-to">I want to…</a></li>
+    <li class="part">Getting started</li>
+    <li><a href="#install">Installing and opening it</a></li>
+    <li><a href="#first-look">A first look</a></li>
+    <li><a href="#help">Help inside the app</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li class="part">Building a study</li>
+    <li><a href="#models">Models: the inputs</a></li>
+    <li><a href="#runs">Running an analysis</a></li>
+    <li><a href="#reading">Reading a run</a></li>
+    <li class="part">The analyses</li>
+    <li><a href="#hvac">AC cable cross-section</a></li>
+    <li><a href="#dc">DC cable cross-section</a></li>
+    <li><a href="#route">DC cable along a route</a></li>
+    <li><a href="#area">Area map</a></li>
+    <li><a href="#geomagnetic">The Earth's field</a></li>
+    <li><a href="#seabed">The seabed</a></li>
+    <li><a href="#batches">Batches and sensitivity</a></li>
+    <li class="part">Getting results out</li>
+    <li><a href="#outputs">Analyse, export and report</a></li>
+    <li><a href="#data">Your data, backups and settings</a></li>
+    <li><a href="#trouble">Troubleshooting and questions</a></li>
+    <li><a href="#terms">Words used in the app</a></li>
+  </ol>
+  <div class="toc-tools">
+    <button type="button" data-theme-set="light">Light</button>
+    <button type="button" data-theme-set="dark">Dark</button>
+    <button type="button" onclick="window.print()">Print</button>
+  </div>
+</nav>
+
+<main>
+<div class="page">
+
+<!-- ════════════════════ Cover ════════════════════ -->
+<header class="cover" id="start">
+  <p class="eyebrow">First-time user manual</p>
+  <h1>ElectroFISH, from your first project to a finished report</h1>
+  <p class="lede">ElectroFISH (ELECTROmagnetic Field Investigation of Submarine High voltage cables) works out the electric and magnetic fields around subsea power cables, and how a cable changes the Earth's own magnetic field. You describe a cable, choose an analysis, press Run, and read the answer as maps, profiles, tables and reports. This manual walks through all of it, one screen at a time.</p>
+  <div class="legend-demo">
+    <span class="m">1</span>
+    <span>Every picture has pink numbered markers on the buttons and areas it talks about. The list under the picture says what each number is and what to do with it. Click any picture to see it full size.</span>
+  </div>
+
+  <div class="make-grid" aria-label="What you can make">
+    <a class="make" href="#hvac"><b>AC cable fields</b><span>|B| and |E| maps around a three-core HVAC cable, profiles away from it, and how far each field level reaches.</span></a>
+    <a class="make" href="#dc"><b>DC cable fields</b><span>The cable's own field, how it bends and strengthens the Earth's field, and what a compass or magnetometer would read.</span></a>
+    <a class="make" href="#route"><b>A whole cable route</b><span>The field along a real route with the seabed, the heading and the Earth's field at every point, in 2D and 3D.</span></a>
+    <a class="make" href="#area"><b>Where to put a route</b><span>The same cable tried at every point of an area, and the worst heading at each.</span></a>
+    <a class="make" href="#batches"><b>What matters most</b><span>One cable run many times with parameters changed, a tornado chart and the peak field against each one.</span></a>
+    <a class="make" href="#outputs"><b>Figures and reports</b><span>Images, figures sized for a journal, CSV data, exact values at points, and a written report of a run.</span></a>
+  </div>
+</header>
+
+<!-- ════════════════════ I want to… ════════════════════ -->
+<!-- i-want-to:start -->
+<!-- Made by tools/manual/build-i-want-to.mjs from frontend/src/lib/i-want-to.json. Change the list there and run the script; edits here are overwritten. -->
+<section class="chapter" id="i-want-to">
+  <h2>I want to…</h2>
+  <p>Find what you want to do, open it, and follow its steps. The same list is in the app: <span class="ui">Help</span>, <span class="ui">I want to…</span>, or <kbd>Ctrl</kbd> <kbd>/</kbd> at any time. Jobs marked Advanced need the Advanced mode (see <a href="#modes">Basic and Advanced</a>).</p>
+  <div class="want-filter">
+    <label for="want-filter">Filter the list</label>
+    <input id="want-filter" type="search" placeholder="Describe what you want to do" autocomplete="off" spellcheck="false">
+  </div>
+  <p class="want-none" hidden>No task matches. Try other words, or browse the contents.</p>
+  <div class="want-index">
+    <div class="want-group">
+      <h3>Get started</h3>
+      <ul>
+        <li data-want="learn-way-round"><a href="#want-learn-way-round">Learn my way round</a></li>
+        <li data-want="choose-mode"><a href="#want-choose-mode">Decide between Basic and Advanced</a></li>
+        <li data-want="example-project"><a href="#want-example-project">Try the app with the example project</a></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Model a cable</h3>
+      <ul>
+        <li data-want="ac-field"><a href="#want-ac-field">Calculate the field around an AC cable</a></li>
+        <li data-want="dc-field"><a href="#want-dc-field">Calculate the field around a DC cable</a></li>
+        <li data-want="armour"><a href="#want-armour">Add magnetic armour to an AC cable</a></li>
+        <li data-want="burial"><a href="#want-burial">Bury a cable and set the water depth</a></li>
+        <li data-want="units-input"><a href="#want-units-input">Type a value in millimetres or another unit</a></li>
+        <li data-want="parameter-help"><a href="#want-parameter-help">Check what a parameter means</a></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Run and read results</h3>
+      <ul>
+        <li data-want="reach"><a href="#want-reach">Find how far the field reaches a given level</a></li>
+        <li data-want="seabed-field"><a href="#want-seabed-field">See the field at the seabed and above the cable</a></li>
+        <li data-want="read-value"><a href="#want-read-value">Read a value off a plot</a></li>
+        <li data-want="zoom"><a href="#want-zoom">Zoom in on part of a plot</a></li>
+        <li data-want="colours"><a href="#want-colours">Change the colours or use a logarithmic scale</a></li>
+        <li data-want="contours"><a href="#want-contours">Set my own contour levels</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="rerun"><a href="#want-rerun">Re-run after changing a file</a></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Routes and areas</h3>
+      <ul>
+        <li data-want="earth-field"><a href="#want-earth-field">See the Earth's magnetic field over an area or along a route</a></li>
+        <li data-want="seabed-map"><a href="#want-seabed-map">Map the seabed of an area</a></li>
+        <li data-want="route-study"><a href="#want-route-study">Study a DC cable along a route</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="compare-points"><a href="#want-compare-points">Compare two points on a route</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="area-map"><a href="#want-area-map">Find where a route would disturb the field least</a> <span class="want-tag">Advanced</span></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Compare and study</h3>
+      <ul>
+        <li data-want="slice"><a href="#want-slice">Take a slice or profile through a map</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="threshold"><a href="#want-threshold">Find the area above a threshold</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="compare-runs"><a href="#want-compare-runs">Compare two runs</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="exact-values"><a href="#want-exact-values">Get exact values at points</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="batch"><a href="#want-batch">Run many variations of a cable</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="sensitivity"><a href="#want-sensitivity">Find which parameter matters most</a> <span class="want-tag">Advanced</span></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Figures and export</h3>
+      <ul>
+        <li data-want="save-plot"><a href="#want-save-plot">Save a plot as an image or its data</a></li>
+        <li data-want="make-figure"><a href="#want-make-figure">Make a figure for a paper</a> <span class="want-tag">Advanced</span></li>
+        <li data-want="map-figure"><a href="#want-map-figure">Make a map figure of a location, route or area</a></li>
+        <li data-want="report"><a href="#want-report">Write a report of a run</a> <span class="want-tag">Advanced</span></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Projects and data</h3>
+      <ul>
+        <li data-want="share-project"><a href="#want-share-project">Share a project with a colleague</a></li>
+        <li data-want="backup"><a href="#want-backup">Back up and restore my data</a></li>
+        <li data-want="undo"><a href="#want-undo">Undo a delete</a></li>
+      </ul>
+    </div>
+    <div class="want-group">
+      <h3>Settings and help</h3>
+      <ul>
+        <li data-want="display-units"><a href="#want-display-units">Change the units results are shown in</a></li>
+        <li data-want="hover-help"><a href="#want-hover-help">Turn hover help off or on</a></li>
+        <li data-want="map-key"><a href="#want-map-key">Add a map key</a></li>
+        <li data-want="update"><a href="#want-update">Update the app</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="want-list">
+    <details class="want" id="want-learn-way-round" data-want="learn-way-round" data-want-text="learn my way round tour start beginner first time layout screen where overview new user a short walk round the screen, and where the models, the runs and the help are.">
+      <summary>Learn my way round</summary>
+      <p>A short walk round the screen, and where the models, the runs and the help are.</p>
+      <ol class="steps">
+        <li>Open the Help menu, the question mark at the top right, and choose Take the tour.</li>
+        <li>The sidebar on the left holds the project's models: cables, WMM models and bathymetry areas. Your runs are listed below them.</li>
+        <li>The plus button beside a section adds a model file. A file holds the inputs and computes nothing by itself.</li>
+        <li>New run in the top bar sets up an analysis on any of your files.</li>
+        <li>Rest the pointer on any control to see what it does. Preferences, the sliders button, turns these tips off.</li>
+        <li>Press Ctrl and / together (⌘ and / on a Mac) at any time to come back to I want to…</li>
+      </ol>
+      <p><b>What you get.</b> You know where to add a model, start a run and find help.</p>
+      <p class="back"><a href="#first-look">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-choose-mode" data-want="choose-mode" data-want-text="decide between basic and advanced basic advanced mode simple hide show more tools switch options basic shows the essentials and advanced shows every option, plot tool and analysis. switching changes nothing in the project, only what is shown.">
+      <summary>Decide between Basic and Advanced</summary>
+      <p>Basic shows the essentials and Advanced shows every option, plot tool and analysis. Switching changes nothing in the project, only what is shown.</p>
+      <ol class="steps">
+        <li>Find the Basic | Advanced switch in the top bar of a project.</li>
+        <li>Basic lets you make and edit every kind of file, run AC and DC cross-sections, the Earth's field and the seabed map with a few options, and read the standard plots and headline results.</li>
+        <li>Advanced adds route profiles, area maps, batches and sensitivity studies, every option and plot, Analyse, Measure, the colour panel, figures for papers, reports and the route explorer's tools.</li>
+        <li>Press either side of the switch at any time. Each project remembers its own mode.</li>
+        <li>A task here marked Advanced offers a Switch to Advanced button while the project is in Basic.</li>
+      </ol>
+      <p><b>What you get.</b> The project shown in the mode that suits the job.</p>
+      <p class="back"><a href="#modes">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-example-project" data-want="example-project" data-want-text="try the app with the example project example demo sample try north sea explore ready-made a ready-made north sea study with cables, a route, an area and finished runs, to explore before you build your own.">
+      <summary>Try the app with the example project</summary>
+      <p>A ready-made North Sea study with cables, a route, an area and finished runs, to explore before you build your own.</p>
+      <ol class="steps">
+        <li>Go to the projects page with Projects at the left of the top bar.</li>
+        <li>Press Example project. The project is made and opened for you.</li>
+        <li>Click a run under Runs in the sidebar to see its plots and results.</li>
+        <li>Click a file to see its inputs. Change a value, press Save, then press the play button on its row to run it.</li>
+        <li>The example is an ordinary project. Change it freely, or delete it from the projects page when you are done.</li>
+      </ol>
+      <p><b>What you get.</b> A project you can open, change and run without typing anything first.</p>
+      <p class="back"><a href="#projects">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-ac-field" data-want="ac-field" data-want-text="calculate the field around an ac cable hvac ac three-core magnetic field electric field |b| |e| cross-section emf export cable array cable the magnetic and electric field around a three-core hvac cable, as maps and profiles.">
+      <summary>Calculate the field around an AC cable</summary>
+      <p>The magnetic and electric field around a three-core HVAC cable, as maps and profiles.</p>
+      <ol class="steps">
+        <li>Press the plus button beside Cable models and choose HVAC cable.</li>
+        <li>Enter the cable's geometry, sheath, current and frequency. The i beside each field explains it, and the drawing follows your values.</li>
+        <li>Press Save at the top of the form.</li>
+        <li>Press the play button on the cable's row, or New run, and choose Cross-section field map.</li>
+        <li>Type the levels to report in |B| levels if you like.</li>
+        <li>Press Run. The plots and results appear underneath when it finishes.</li>
+        <li>Plots shows the maps and profiles, and Results the peak field and how far each level reaches.</li>
+      </ol>
+      <p><b>What you get.</b> Maps of |B| and |E| around the cable, the field against distance, the peak field and how far each level reaches.</p>
+      <p class="back"><a href="#hvac">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-dc-field" data-want="dc-field" data-want-text="calculate the field around a dc cable hvdc dc bipole monopole return cable earth's field compass magnetometer perturbation anomaly how a dc bipole or monopole changes the earth's magnetic field around it, in strength and in direction.">
+      <summary>Calculate the field around a DC cable</summary>
+      <p>How a DC bipole or monopole changes the Earth's magnetic field around it, in strength and in direction.</p>
+      <ol class="steps">
+        <li>Press the plus button beside Cable models and choose DC cable.</li>
+        <li>Choose the cable configuration: a bipole, a monopole, or a monopole with a return cable.</li>
+        <li>Switch on Include under Background geomagnetic field to see the change in the Earth's field (a new file in a Basic project starts with it off, giving the cable's own field only). Then, in the Location section, place the cable on the map or type its latitude and longitude, and set a date. The Earth's field there is looked up for you.</li>
+        <li>Set the current and the Cable azimuth (α), the compass bearing of the cable, then press Save.</li>
+        <li>Press the play button on the cable's row, or New run, and choose Cross-section field map. Press Run.</li>
+        <li>Plots shows the cable's field and how it changes the Earth's field. Results gives the peak field and how far each level reaches.</li>
+      </ol>
+      <p><b>What you get.</b> Maps of the cable's own field and of the change in the Earth's field, profiles above the cable and the peak field.</p>
+      <p class="back"><a href="#dc">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-armour" data-want="armour" data-want-text="add magnetic armour to an ac cable armour armor steel wires magnetic permeability μr shielding reduction factor steel wire armour reduces the magnetic field outside an ac cable. the app models it from the wires' size, lay length and magnetic properties. armour that is not magnetic needs no armour model.">
+      <summary>Add magnetic armour to an AC cable</summary>
+      <p>Steel wire armour reduces the magnetic field outside an AC cable. The app models it from the wires' size, lay length and magnetic properties. Armour that is not magnetic needs no armour model.</p>
+      <ol class="steps">
+        <li>Click an HVAC cable in the sidebar to open it, or add one with the plus button beside Cable models.</li>
+        <li>Turn on the Magnetic armour switch in the Magnetic armour section, or choose CIGRE case 2 in Start from to fill in an armoured array cable.</li>
+        <li>Enter the number of armour wires, the wire diameter, the armour diameter, the armour lay length, the wires' permeability (μr) and the armour electrical conductivity.</li>
+        <li>Press Save, then run Cross-section field map on the cable.</li>
+        <li>To see what the armour changes, open Analyse on a plot and choose Compare with another run… <span class="want-tag">Advanced</span></li>
+      </ol>
+      <p><b>What you get.</b> The same maps and results as an unarmoured cable, with the armour's reduction included.</p>
+      <p class="back"><a href="#hvac-model">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-burial" data-want="burial" data-want-text="bury a cable and set the water depth buried burial depth seabed water depth sea surface sediment installation trench put the cable under the seabed and give the depth of water above it, so the plots show the seabed and the sea surface.">
+      <summary>Bury a cable and set the water depth</summary>
+      <p>Put the cable under the seabed and give the depth of water above it, so the plots show the seabed and the sea surface.</p>
+      <ol class="steps">
+        <li>Open the cable file from the sidebar.</li>
+        <li>In the Installation section, turn on Buried and enter the Burial depth, from the seabed down to the cable's centre.</li>
+        <li>Enter the Water depth, the depth of water above the seabed at the cable. The diagram labels the air, the sea surface, the water, the seabed, the sediment and the cable.</li>
+        <li>Press Save.</li>
+        <li>Run Cross-section field map. The run's Water depth starts at the file's value and can be changed in the options.</li>
+        <li>Results shows the seabed above each level and the field above the cable, up to the sea surface.</li>
+      </ol>
+      <p><b>What you get.</b> Cross-sections with the seabed and the sea surface drawn, the field along the seabed, and the field followed up to the sea surface.</p>
+      <p class="back"><a href="#models">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-units-input" data-want="units-input" data-want-text="type a value in millimetres or another unit unit mm millimetre cm km ka convert input metre kiloamp each number box has a unit picker, so you can type a value in the unit you have it in.">
+      <summary>Type a value in millimetres or another unit</summary>
+      <p>Each number box has a unit picker, so you can type a value in the unit you have it in.</p>
+      <ol class="steps">
+        <li>Open a model file from the sidebar.</li>
+        <li>Press the unit at the right of a number box, such as m, to open its unit picker.</li>
+        <li>Choose the unit you want, for example mm. The number in the box converts to it.</li>
+        <li>Type your value in that unit.</li>
+        <li>Press Save. The stored value does not depend on the unit you typed in, so runs and batches are unaffected.</li>
+      </ol>
+      <p><b>What you get.</b> The value you typed, stored in the file's own unit.</p>
+      <p class="back"><a href="#units-input">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-parameter-help" data-want="parameter-help" data-want-text="check what a parameter means parameter meaning explain definition glossary info what is term every parameter and term in the app is explained where you see it.">
+      <summary>Check what a parameter means</summary>
+      <p>Every parameter and term in the app is explained where you see it.</p>
+      <ol class="steps">
+        <li>Press the i beside a parameter's name in a form for a full explanation.</li>
+        <li>Rest the pointer on any control, label or result for a short tip.</li>
+        <li>Open the Help menu and choose Glossary for the terms used in plots and results. Type in its box to search.</li>
+        <li>The manual's Models chapter describes every kind of file and its parameters.</li>
+      </ol>
+      <p><b>What you get.</b> A plain explanation of the parameter, its unit and how it is used.</p>
+      <p class="back"><a href="#help">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-reach" data-want="reach" data-want-text="find how far the field reaches a given level distance level reach how far limit exposure icnirp µt falls to the distance at which the field falls to a level you choose, in any direction from the cable.">
+      <summary>Find how far the field reaches a given level</summary>
+      <p>The distance at which the field falls to a level you choose, in any direction from the cable.</p>
+      <ol class="steps">
+        <li>Press the play button on a cable's row, or New run, and choose Cross-section field map.</li>
+        <li>Type the levels you want in |B| levels, separated by commas, for example 1, 10, 100.</li>
+        <li>Press Run.</li>
+        <li>Open Results. Distance to each level gives how far each level reaches.</li>
+        <li>A level shown as not reached lies beyond the distance searched. Widen the window in the options and run again.</li>
+      </ol>
+      <p><b>What you get.</b> A table of the distance to each level, and the seabed width above each level.</p>
+      <p class="back"><a href="#hvac">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-seabed-field" data-want="seabed-field" data-want-text="see the field at the seabed and above the cable seabed above sea surface vertical profile fish water column exposure the field along the seabed across the cable, and straight up through the water to the sea surface.">
+      <summary>See the field at the seabed and above the cable</summary>
+      <p>The field along the seabed across the cable, and straight up through the water to the sea surface.</p>
+      <ol class="steps">
+        <li>Make the cable buried and give its water depth, as in Bury a cable and set the water depth.</li>
+        <li>Run Cross-section field map on it, and check the Water depth in the options.</li>
+        <li>In Plots, the profiles along the seabed show the field across the cable at the seabed.</li>
+        <li>In Results, Seabed above each level gives the width of seabed above each level, and Field above the cable the field straight up to the sea surface.</li>
+      </ol>
+      <p><b>What you get.</b> Profiles along the seabed and above the cable, with the seabed width above each level.</p>
+      <p class="back"><a href="#hvac">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-read-value" data-want="read-value" data-want-text="read a value off a plot value read hover probe pin cursor number readout the value under the pointer, with its units, on any plot.">
+      <summary>Read a value off a plot</summary>
+      <p>The value under the pointer, with its units, on any plot.</p>
+      <ol class="steps">
+        <li>Rest the pointer on the plot. The strip under it shows x, y and the value there, with units.</li>
+        <li>Click to pin a value to the plot. Pins stay while you zoom.</li>
+        <li>Press Clear pins and measurement, in the view bar, to remove them.</li>
+        <li>For values worked out exactly at points you choose, open Analyse and choose Values at points… <span class="want-tag">Advanced</span></li>
+      </ol>
+      <p><b>What you get.</b> Values read off the plot, and pins that keep them in view.</p>
+      <p class="back"><a href="#reading">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-zoom" data-want="zoom" data-want-text="zoom in on part of a plot zoom pan enlarge magnify reset box scroll bigger zoom and pan any plot with the mouse or the view bar.">
+      <summary>Zoom in on part of a plot</summary>
+      <p>Zoom and pan any plot with the mouse or the view bar.</p>
+      <ol class="steps">
+        <li>Scroll over the plot to zoom in and out about the pointer.</li>
+        <li>Drag to pan, or choose Box zoom in the view bar and drag a rectangle round the part you want.</li>
+        <li>Zoom in and Zoom out in the view bar zoom about the centre.</li>
+        <li>Double-click the plot, or press Reset view, to see the whole plot again.</li>
+        <li>Pop out, beside Export, opens the plot in its own window to see it larger. <span class="want-tag">Advanced</span></li>
+      </ol>
+      <p><b>What you get.</b> The part of the plot you need, at the scale you need.</p>
+      <p class="back"><a href="#reading">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-colours" data-want="colours" data-want-text="change the colours or use a logarithmic scale colour color log logarithmic palette colormap range scale show a map's colours on a logarithmic scale, and choose the palette and the range.">
+      <summary>Change the colours or use a logarithmic scale</summary>
+      <p>Show a map's colours on a logarithmic scale, and choose the palette and the range.</p>
+      <ol class="steps">
+        <li>On a map, press Log colour in the view bar to switch between a linear and a logarithmic colour scale.</li>
+        <li>On a line plot, Log y does the same for the y axis.</li>
+        <li>Press Colours in the view bar to choose the colormap and the range of the colour bar. <span class="want-tag">Advanced</span></li>
+        <li>Export then Image (PNG) saves the plot with the colours you chose.</li>
+      </ol>
+      <p><b>What you get.</b> A map whose colours show the range you care about.</p>
+      <p class="back"><a href="#reading">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-contours" data-want="contours" data-want-text="set my own contour levels contour isoline level lines label custom contour lines drawn at the levels you choose, labelled if you like.">
+      <summary>Set my own contour levels <span class="want-tag">Advanced</span></summary>
+      <p>Contour lines drawn at the levels you choose, labelled if you like.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>On a map, press Colours in the view bar.</li>
+        <li>Under Contours, choose Custom.</li>
+        <li>Type the levels separated by commas, such as 1, 10, 100, or a range written as start:step:stop, such as 0:5:50.</li>
+        <li>Turn on Label the levels to write each level on its line.</li>
+        <li>Figures for papers made from the plot keep your contours.</li>
+      </ol>
+      <p><b>What you get.</b> Contours at your levels on the map, carried into figures for papers.</p>
+      <p class="back"><a href="#contours">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-rerun" data-want="rerun" data-want-text="re-run after changing a file re-run rerun again update changed edit repeat new values a run keeps the inputs it used, so a changed file needs a new run.">
+      <summary>Re-run after changing a file</summary>
+      <p>A run keeps the inputs it used, so a changed file needs a new run.</p>
+      <ol class="steps">
+        <li>Open the file from the sidebar, change the values and press Save.</li>
+        <li>Press the play button on the file's row. The run builder opens with the file chosen and its new values copied in.</li>
+        <li>Choose the analysis and options you used before.</li>
+        <li>Press Run. The old run is kept, so you can compare the two.</li>
+        <li>Re-run, on a stored run, repeats it with the values it used then, not the file's new values.</li>
+      </ol>
+      <p><b>What you get.</b> A new run with the file's new values, beside the old one.</p>
+      <p class="back"><a href="#runs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-earth-field" data-want="earth-field" data-want-text="see the earth's magnetic field over an area or along a route wmm geomagnetic earth declination inclination intensity world magnetic model grid line the world magnetic model over an area or along a line, for a date.">
+      <summary>See the Earth's magnetic field over an area or along a route</summary>
+      <p>The World Magnetic Model over an area or along a line, for a date.</p>
+      <ol class="steps">
+        <li>Press the plus button beside WMM models and choose WMM grid for an area, or WMM line for a route.</li>
+        <li>Draw the area or click the route on the map, or type the bounds or the points. Set a date and press Save.</li>
+        <li>Press the play button on the file's row and choose Geomagnetic grid map or Geomagnetic route profile.</li>
+        <li>Press Run, then read the maps or the profiles in Plots.</li>
+        <li>Dates must fall between 1 January 2025 and 31 December 2029, the years WMM2025 covers.</li>
+      </ol>
+      <p><b>What you get.</b> Maps or profiles of the total and horizontal intensity, the declination and the inclination.</p>
+      <p class="back"><a href="#geomagnetic">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-seabed-map" data-want="seabed-map" data-want-text="map the seabed of an area bathymetry seabed depth relief coast elevation etopo sea floor water depth and land height from the world relief model built into the app.">
+      <summary>Map the seabed of an area</summary>
+      <p>Water depth and land height from the world relief model built into the app.</p>
+      <ol class="steps">
+        <li>Press the plus button beside Bathymetry in the sidebar.</li>
+        <li>Type the area's bounds, or choose Fit to a route to fit them round a WMM line. The preview shows the area.</li>
+        <li>Press Save.</li>
+        <li>Press the play button on the area's row and choose Bathymetry map. Press Run.</li>
+      </ol>
+      <p><b>What you get.</b> A relief map of the area with the coastline drawn.</p>
+      <p class="back"><a href="#seabed">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-route-study" data-want="route-study" data-want-text="study a dc cable along a route route route profile corridor along explorer 3d heading compass deviation km the cable laid along a real route, with the earth's field, the heading and the seabed depth at every point.">
+      <summary>Study a DC cable along a route <span class="want-tag">Advanced</span></summary>
+      <p>The cable laid along a real route, with the Earth's field, the heading and the seabed depth at every point.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Make a WMM line for the route: press the plus button beside WMM models, choose WMM line, then click the route on the map or use Import CSV…</li>
+        <li>Press New run, then choose your DC cable as the input and Route profile as the analysis.</li>
+        <li>Choose the route as the WMM line file. Set stretches of burial and a sensor level if you need them, then press Run.</li>
+        <li>In the route explorer, choose the level and the quantity, then move along the route with the slider or Play.</li>
+        <li>The cross-section at the chosen point shows beside the corridor map. Map, 3D and Close-up show the route in other ways.</li>
+        <li>Below the explorer, the profiles along the route and the summary by distance save as CSV.</li>
+      </ol>
+      <p><b>What you get.</b> Corridor maps along the whole route, the cross-section at any point, 3D views and a summary by distance.</p>
+      <p class="back"><a href="#route">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-compare-points" data-want="compare-points" data-want-text="compare two points on a route compare two points a and b pin route difference two points of a route side by side: the conditions at each and the difference in every quantity.">
+      <summary>Compare two points on a route <span class="want-tag">Advanced</span></summary>
+      <p>Two points of a route side by side: the conditions at each and the difference in every quantity.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Open a route profile run from Runs in the sidebar.</li>
+        <li>Move to the first point with the slider and press Pin as A.</li>
+        <li>Move to the second point and press Compare A and B.</li>
+        <li>Choose Seabed or Sea surface, then the tab of a quantity that differs.</li>
+      </ol>
+      <p><b>What you get.</b> Cross-sections at both points, their difference, and a table of the conditions at each.</p>
+      <p class="back"><a href="#route">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-area-map" data-want="area-map" data-want-text="find where a route would disturb the field least area map where siting planning worst heading disturbance deviation best place route the same dc cable placed at every point of an area, to see where it would disturb the seabed field and compasses least.">
+      <summary>Find where a route would disturb the field least <span class="want-tag">Advanced</span></summary>
+      <p>The same DC cable placed at every point of an area, to see where it would disturb the seabed field and compasses least.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Press the plus button beside WMM models, choose WMM grid and draw the area.</li>
+        <li>Press New run, then choose your DC cable as the input, Area map as the analysis and the area as the WMM grid file.</li>
+        <li>Choose the Resolution, and Worst at each point under Cable heading to try every heading. Press Run.</li>
+        <li>Read the maps in Plots, and the largest values and where they are in Results.</li>
+      </ol>
+      <p><b>What you get.</b> Maps of the disturbed seabed width, the compass deviation and the cable's field at the sea surface, and the worst heading at each point.</p>
+      <p class="back"><a href="#area">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-slice" data-want="slice" data-want-text="take a slice or profile through a map slice profile line cut section along circle measure the values along a line, a ray from the centre or a circle round the cable, as a line plot.">
+      <summary>Take a slice or profile through a map <span class="want-tag">Advanced</span></summary>
+      <p>The values along a line, a ray from the centre or a circle round the cable, as a line plot.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>On a map, open Analyse and choose Slice along a line…</li>
+        <li>Choose a horizontal or vertical line, a ray from the centre or a circle, and where it goes. Clicking the map places it.</li>
+        <li>Press Add to derived views. The result is kept with the run, under the plots.</li>
+        <li>For a quick look, choose Measure in the view bar and drag a line. Profile and CSV then appear in the strip under the plot.</li>
+      </ol>
+      <p><b>What you get.</b> A derived view kept with the run, under the plots.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-threshold" data-want="threshold" data-want-text="find the area above a threshold threshold area above exceed limit share mask icnirp the part of a map where the field is past a level, with its area and its share of the map.">
+      <summary>Find the area above a threshold <span class="want-tag">Advanced</span></summary>
+      <p>The part of a map where the field is past a level, with its area and its share of the map.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>On a map, open Analyse and choose Threshold…</li>
+        <li>Type the level, or pick one of the reference levels offered.</li>
+        <li>The result shows the area past the level and its share of the map. Press Add to derived views to keep it.</li>
+      </ol>
+      <p><b>What you get.</b> A masked map with the share, the area and the largest and smallest values, kept with the run.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-compare-runs" data-want="compare-runs" data-want-text="compare two runs compare difference two runs side by side overlay versus before and after a plot beside the same plot from another run, laid over it, or as a map of the difference.">
+      <summary>Compare two runs <span class="want-tag">Advanced</span></summary>
+      <p>A plot beside the same plot from another run, laid over it, or as a map of the difference.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Open one of the runs from Runs in the sidebar.</li>
+        <li>On a plot, open Analyse and choose Compare with another run…</li>
+        <li>Choose the other run. Runs of the same analysis are listed first.</li>
+        <li>Choose an overlay, the difference or side by side, then press Add to derived views.</li>
+        <li>Compare runs, at the top of a stored run, also shows two runs side by side with their settings and results.</li>
+      </ol>
+      <p><b>What you get.</b> An overlay, a difference map or plots side by side, kept with the run.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-exact-values" data-want="exact-values" data-want-text="get exact values at points exact points coordinates values table csv evaluate sensor the run's model worked out exactly at points you list, not read off the map.">
+      <summary>Get exact values at points <span class="want-tag">Advanced</span></summary>
+      <p>The run's model worked out exactly at points you list, not read off the map.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>On a map, open Analyse and choose Values at points…</li>
+        <li>Type the points, x and y in metres, one point per line, such as 0.5, 0.</li>
+        <li>Press Evaluate, then Download CSV to save the table.</li>
+      </ol>
+      <p><b>What you get.</b> A table of every quantity at your points, to save as CSV.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-batch" data-want="batch" data-want-text="run many variations of a cable batch sweep variations parameters many range combinations parametric study one cable run many times with parameters changed, to see how the field follows them.">
+      <summary>Run many variations of a cable <span class="want-tag">Advanced</span></summary>
+      <p>One cable run many times with parameters changed, to see how the field follows them.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Rest the pointer on a cable in the sidebar and press its batch button.</li>
+        <li>Give the batch a name and a tag, and choose its type.</li>
+        <li>Choose Every combination, then the parameters to vary, each as a range or a list. The count shows how many runs it makes.</li>
+        <li>Press Generate. The batch appears under the cable.</li>
+        <li>Press the batch's play button and run Batch field sweep.</li>
+        <li>Plots shows the peak field against each parameter and Results every run. Open any run's own plots below the charts.</li>
+      </ol>
+      <p><b>What you get.</b> The peak field against each parameter, a table of every run, and the plots of any single run.</p>
+      <p class="back"><a href="#batches">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-sensitivity" data-want="sensitivity" data-want-text="find which parameter matters most sensitivity tornado which parameter most important one at a time elasticity influence each parameter changed on its own, to rank the parameters by their effect on the field.">
+      <summary>Find which parameter matters most <span class="want-tag">Advanced</span></summary>
+      <p>Each parameter changed on its own, to rank the parameters by their effect on the field.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Rest the pointer on a cable in the sidebar and press its batch button.</li>
+        <li>Name the batch and choose its type, then choose One at a time (sensitivity).</li>
+        <li>Give each parameter the values to try, then press Generate.</li>
+        <li>Press the batch's play button and run Batch field sweep.</li>
+        <li>Plots shows the tornado chart, with the parameter that matters most at the top.</li>
+      </ol>
+      <p><b>What you get.</b> A tornado chart and a table of how much each parameter moves the result.</p>
+      <p class="back"><a href="#batches">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-save-plot" data-want="save-plot" data-want-text="save a plot as an image or its data export png image csv data save download picture spreadsheet any plot as a png picture, or its numbers as a csv table.">
+      <summary>Save a plot as an image or its data</summary>
+      <p>Any plot as a PNG picture, or its numbers as a CSV table.</p>
+      <ol class="steps">
+        <li>Open Export on the plot.</li>
+        <li>Choose Image (PNG) for a picture of the plot as it is now, zoom included.</li>
+        <li>Choose Data (CSV) for the plot's values, to open in a spreadsheet.</li>
+        <li>The tables in Results copy or save as CSV too.</li>
+      </ol>
+      <p><b>What you get.</b> A PNG of the plot as you see it, or a CSV file of its values.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-make-figure" data-want="make-figure" data-want-text="make a figure for a paper figure paper journal publication dpi print thesis report a plot sized, lettered and coloured for a report or a journal, on a white page.">
+      <summary>Make a figure for a paper <span class="want-tag">Advanced</span></summary>
+      <p>A plot sized, lettered and coloured for a report or a journal, on a white page.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Open Export on the plot and choose Figure for a report or paper…</li>
+        <li>Choose the size, such as a single journal column, and the resolution.</li>
+        <li>Set the text, the axes and the colours. The preview on the left follows every change.</li>
+        <li>Press Save PNG, or Copy image to paste it straight into a document.</li>
+      </ol>
+      <p><b>What you get.</b> A PNG at the size and resolution you chose, ready to place in a document.</p>
+      <p class="back"><a href="#outputs">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-map-figure" data-want="map-figure" data-want-text="make a map figure of a location, route or area map location site figure basemap route map area chart a map of a cable's location, a route or an area for a report, on the built-in seabed map or an online basemap.">
+      <summary>Make a map figure of a location, route or area</summary>
+      <p>A map of a cable's location, a route or an area for a report, on the built-in seabed map or an online basemap.</p>
+      <ol class="steps">
+        <li>Open a WMM grid or line, a bathymetry area or a DC cable from the sidebar.</li>
+        <li>Press Map figure… On a DC cable it is in the Location section.</li>
+        <li>Choose the built-in seabed map, or an online basemap if you have added a map key.</li>
+        <li>Set the size, the text and the colours in the figure editor, then press Save PNG.</li>
+        <li>The route map of a route profile run has Map figure… too. <span class="want-tag">Advanced</span></li>
+      </ol>
+      <p><b>What you get.</b> A map figure saved as a PNG at the size and resolution you chose.</p>
+      <p class="back"><a href="#map-figures">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-report" data-want="report" data-want-text="write a report of a run report pdf html document write up print methods citation one document with the run's inputs, options, results, figures, methods and how to cite the software.">
+      <summary>Write a report of a run <span class="want-tag">Advanced</span></summary>
+      <p>One document with the run's inputs, options, results, figures, methods and how to cite the software.</p>
+      <ol class="steps">
+        <li>Switch to Advanced with the Basic | Advanced switch in the top bar.</li>
+        <li>Open the run from Runs in the sidebar.</li>
+        <li>Press Report, above the plots.</li>
+        <li>Choose whether to include derived views, and the resolution of the figures.</li>
+        <li>Press Download HTML, or Print or save as PDF.</li>
+      </ol>
+      <p><b>What you get.</b> A report saved as HTML or printed to PDF.</p>
+      <p class="back"><a href="#report">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-share-project" data-want="share-project" data-want-text="share a project with a colleague share send colleague export import file another computer copy a whole project saved to one file that anyone with electrofish can import.">
+      <summary>Share a project with a colleague</summary>
+      <p>A whole project saved to one file that anyone with ElectroFISH can import.</p>
+      <ol class="steps">
+        <li>Open the project menu, the three dots in the top bar, and choose Export project…</li>
+        <li>Send the file it saves by email or on a shared drive.</li>
+        <li>Your colleague goes to the projects page, presses Import project… and picks the file.</li>
+        <li>The project arrives with its files, batches and runs.</li>
+      </ol>
+      <p><b>What you get.</b> A project file to send, and the same project on the other computer.</p>
+      <p class="back"><a href="#projects">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-backup" data-want="backup" data-want-text="back up and restore my data backup back up restore database safe new computer move copy every project saved to one file, and put back from it.">
+      <summary>Back up and restore my data</summary>
+      <p>Every project saved to one file, and put back from it.</p>
+      <ol class="steps">
+        <li>In the desktop app's window menu, choose File then Back up data. Keep the file somewhere safe.</li>
+        <li>To put a backup back, choose File then Restore from backup and pick the file. It is checked before anything is replaced.</li>
+        <li>Restoring replaces all your projects with those in the backup. To move one project only, use Export project and Import project instead.</li>
+        <li>File then Open Data Folder shows where your data are kept.</li>
+      </ol>
+      <p><b>What you get.</b> A backup file of all your projects, and your data restored from one.</p>
+      <p class="back"><a href="#data">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-undo" data-want="undo" data-want-text="undo a delete undo deleted mistake recover removed bring back a delete waits a few seconds before it happens, so it can be taken back.">
+      <summary>Undo a delete</summary>
+      <p>A delete waits a few seconds before it happens, so it can be taken back.</p>
+      <ol class="steps">
+        <li>After a delete, look for the message at the bottom of the screen.</li>
+        <li>Press Undo in it within ten seconds. Nothing has been deleted yet, so everything comes back.</li>
+        <li>Once the message has gone the delete is final, but a backup made earlier still holds it.</li>
+      </ol>
+      <p><b>What you get.</b> The deleted file, batch or run back where it was.</p>
+      <p class="back"><a href="#projects">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-display-units" data-want="display-units" data-want-text="change the units results are shown in units µt mt mg gauss nt mv/m preferences display milligauss millitesla magnetic field, electric field and the earth's field shown in the units you prefer.">
+      <summary>Change the units results are shown in</summary>
+      <p>Magnetic field, electric field and the Earth's field shown in the units you prefer.</p>
+      <ol class="steps">
+        <li>Press Preferences, the sliders button in the top bar.</li>
+        <li>Choose the units for Magnetic flux density, Electric field and Earth's field.</li>
+        <li>Close the dialog. Every plot, table, figure and export now uses them.</li>
+        <li>To type one value in another unit, use the unit picker in its number box instead.</li>
+      </ol>
+      <p><b>What you get.</b> Plots, results, figures and exported files in your units. Stored runs are not changed.</p>
+      <p class="back"><a href="#preferences">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-hover-help" data-want="hover-help" data-want-text="turn hover help off or on tips tooltips hover help turn off distracting pop-ups the tips that appear when the pointer rests on a control.">
+      <summary>Turn hover help off or on</summary>
+      <p>The tips that appear when the pointer rests on a control.</p>
+      <ol class="steps">
+        <li>Press Preferences, the sliders button in the top bar.</li>
+        <li>Under Hover help, choose On or Off.</li>
+        <li>The i beside each parameter still opens its full explanation.</li>
+      </ol>
+      <p><b>What you get.</b> Hover help on or off as you prefer. The i buttons stay either way.</p>
+      <p class="back"><a href="#help">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-map-key" data-want="map-key" data-want-text="add a map key map maptiler key background basemap blank map api key map backgrounds come from maptiler and need a free key. the calculations do not.">
+      <summary>Add a map key</summary>
+      <p>Map backgrounds come from Maptiler and need a free key. The calculations do not.</p>
+      <ol class="steps">
+        <li>In the desktop app's window menu, choose Help then Get a free Maptiler key. Sign up and copy your key.</li>
+        <li>Press Map key, the key button in the top bar, or Set map key on any map.</li>
+        <li>Paste the key and press Save and reload. The key is kept on this computer only.</li>
+      </ol>
+      <p><b>What you get.</b> Maps with coastlines and terrain behind your routes and areas.</p>
+      <p class="back"><a href="#map-key">More in this manual</a></p>
+    </details>
+    <details class="want" id="want-update" data-want="update" data-want-text="update the app update new version upgrade release notes what's new install latest the desktop app tells you when a new version is out, with its release notes.">
+      <summary>Update the app</summary>
+      <p>The desktop app tells you when a new version is out, with its release notes.</p>
+      <ol class="steps">
+        <li>Open the Help menu and choose Check for updates.</li>
+        <li>When a new version is out, the app says so with its release notes and how to get it.</li>
+        <li>Close the app and run the new installer. Your projects are kept.</li>
+        <li>After an update, Help then What's new shows what changed.</li>
+      </ol>
+      <p><b>What you get.</b> The latest version installed, and a note of what changed.</p>
+      <p class="back"><a href="#updates">More in this manual</a></p>
+    </details>
+  </div>
+</section>
+<!-- i-want-to:end -->
+
+<!-- ════════════════════ Install ════════════════════ -->
+<section class="chapter" id="install">
+  <h2><span class="num">1</span>Installing and opening it</h2>
+  <p>ElectroFISH is a desktop app for Windows and macOS. Up to version 2.7 it was called EM Calculator, and it keeps the projects and settings made under that name. Everything runs on your own computer: no account, no sign-in, and your projects stay in a folder on your machine.</p>
+  <h3>On Windows</h3>
+  <ol class="steps">
+    <li>Run the installer, <code>ElectroFISH-Setup-&lt;version&gt;.exe</code>, and follow its pages. It installs for your user only, so it does not need administrator rights. The installer is not signed yet, so Windows may ask you to confirm: choose <span class="ui">More info</span>, then <span class="ui">Run anyway</span>.</li>
+    <li>Open <span class="ui">ElectroFISH</span> from the Start menu.</li>
+  </ol>
+  <h3>On a Mac</h3>
+  <ol class="steps">
+    <li>Download the disk image for your Mac: <code>ElectroFISH-&lt;version&gt;-mac-arm64.dmg</code> for Apple silicon (M1 or later), or <code>ElectroFISH-&lt;version&gt;-mac-x64.dmg</code> for an Intel processor. The Apple menu, <span class="ui">About This Mac</span>, says which you have.</li>
+    <li>Open the disk image and drag <span class="ui">ElectroFISH</span> into <span class="ui">Applications</span>.</li>
+    <li>Open ElectroFISH from Applications. The app is not signed with an Apple developer certificate, so macOS stops it the first time. Open <span class="ui">System Settings</span>, <span class="ui">Privacy &amp; Security</span>, scroll to the message about ElectroFISH, press <span class="ui">Open Anyway</span> and confirm. This is needed once.</li>
+    <li>If macOS says the app is damaged, open Terminal, run <code>xattr -dr com.apple.quarantine "/Applications/ElectroFISH.app"</code> and open the app again.</li>
+  </ol>
+  <h3>The first start</h3>
+  <ol class="steps">
+    <li>The first start takes a few seconds while the calculation engine starts in the background.</li>
+    <li>The app opens on the projects page. If this is the first time, press <span class="ui">Example project</span> to get a ready-made North Sea study to explore, or <span class="ui">New project</span> to start your own.</li>
+  </ol>
+  <div class="note">
+    <b>The window has two menus of its own, in its title bar on Windows and in the menu bar at the top of the screen on a Mac.</b>
+    <span class="ui">File</span> backs up and restores all your data and opens the data folder. <span class="ui">Help</span> opens this manual, copies diagnostics for a bug report, opens the engine's log, and links to a free map key.
+  </div>
+  <div class="note">
+    <b>Maps need a free key.</b>
+    The map backgrounds come from Maptiler, which needs a free key of your own. Until you add one, map areas show <span class="ui">Map key needed</span>. Everything else works without it, including every calculation. See <a href="#map-key">Adding a map key</a>.
+  </div>
+</section>
+
+<!-- ════════════════════ First look ════════════════════ -->
+<section class="chapter" id="first-look">
+  <h2><span class="num">2</span>A first look</h2>
+  <p>There are two screens: the projects page, where you pick a project, and the workspace, where you work inside one.</p>
+
+  <h3>The projects page</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/projects-list.png" alt="The projects page with the example project listed" width="1440" height="330" loading="lazy"></button>
+    <figcaption><b>The projects page.</b> Each project is one study, with its own cables, routes and results.</figcaption>
+    <ol class="keys">
+      <li>A project. Click it to open it in the workspace.</li>
+      <li><span class="ui">New project</span> starts an empty one. Give it a name and, if you like, a description.</li>
+      <li><span class="ui">Import project</span> brings in a project file someone exported for you.</li>
+      <li><span class="ui">Example project</span> makes a ready-made North Sea study with cables, a route, an area and finished runs.</li>
+      <li><span class="ui">List</span> and <span class="ui">Grid</span> switch how the projects are laid out.</li>
+    </ol>
+  </figure>
+
+  <h3>The workspace</h3>
+  <p>Open a project and you are in the workspace. The sidebar on the left lists everything in the project; the large area on the right shows whatever you open from it.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/workspace.png" alt="The workspace with its sidebar and the top bar" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The workspace of the example project,</b> in Advanced so that every control is shown.</figcaption>
+    <ol class="keys">
+      <li>The sidebar: your models (Cable models, WMM models, Bathymetry) and your runs. Drag its right edge to make it wider.</li>
+      <li>Filter, or <kbd>Ctrl</kbd> <kbd>K</kbd>. Type part of a name to find a file, batch or run.</li>
+      <li>The plus button beside a section adds a file to it. Each section has its own.</li>
+      <li>The plus button beside Runs sets up a new run. Finished runs are listed below it, newest first.</li>
+      <li>Help: I want to…, the tour, this manual and the glossary.</li>
+      <li>Preferences: the units used to show results, and hover help on or off.</li>
+      <li><span class="ui">Basic</span> | <span class="ui">Advanced</span> chooses how much of the app is shown. See <a href="#modes">Basic and Advanced</a>.</li>
+      <li><span class="ui">New run</span> sets up an analysis on any of your files.</li>
+      <li><span class="ui">Summary</span> lists every run in the project with its headline numbers. Advanced only.</li>
+      <li>The project menu: export the project to a file.</li>
+      <li>Map key: paste your free Maptiler key here to turn on map backgrounds.</li>
+    </ol>
+  </figure>
+  <p>In Basic the top bar has no <span class="ui">Summary</span>, and the sidebar lists no batches and has no batch button on the cable rows. Everything else in the picture is there in both modes.</p>
+  <p>The idea behind the layout is simple. <b>Files hold inputs</b> (a cable, a route, an area). <b>Runs hold results</b> (one analysis of one file). You can run many analyses on the same file, and every run is kept with the inputs it used, so you can always go back to it.</p>
+
+  <h3 id="modes">Basic and Advanced</h3>
+  <p>Every project is shown in one of two modes, chosen with the <span class="ui">Basic</span> | <span class="ui">Advanced</span> switch in the project's top bar. Switching changes nothing in the project, only what is shown, and each project remembers its own mode.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mode</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td>Basic</td><td>Making and editing every kind of file. AC and DC cable cross-sections, the Earth's field over an area or along a route, and the seabed map, each with a few options. The standard plots with hover readout, zoom, <span class="ui">Contours</span> and <span class="ui">Log colour</span>, <span class="ui">Export</span> as an image or data, and the headline tables in <span class="ui">Results</span>.</td></tr>
+      <tr><td>Advanced</td><td>Everything in Basic, and the route profile, the area map, batches and sensitivity studies, every option and every plot, <span class="ui">Analyse</span> (slices, thresholds, comparisons and values at points), <span class="ui">Measure</span>, the colour panel, figures for papers, <span class="ui">Pop out</span>, reports, <span class="ui">Compare runs</span>, the project <span class="ui">Summary</span>, the <span class="ui">File info</span> and <span class="ui">Log</span> tabs, and the route explorer's tools and 3D views.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Start in Basic if you are new to the app, and switch when you need more. Jobs in <a href="#i-want-to">I want to…</a> that need Advanced are marked, and the app offers a <span class="ui">Switch to Advanced</span> button beside them.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/mode-switch.png" alt="The example project in Basic, with the Basic and Advanced switch in the top bar" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The example project in Basic.</b> A new project, and the example project, start in Basic.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Basic</span> | <span class="ui">Advanced</span>: press the other side to switch. The project's files and runs stay as they are.</li>
+      <li><span class="ui">New run</span> is there in both modes. In Basic there is no <span class="ui">Summary</span> beside it.</li>
+    </ol>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/basic-run.png" alt="The run builder in Basic for the HVAC export cable" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A run in Basic</b> has the same three columns with only the options most people change. <span class="ui">More options are in Advanced.</span> under them says that the rest are there.</figcaption>
+    <ol class="keys">
+      <li><b>Input.</b> The file to analyse.</li>
+      <li><b>Analysis.</b> Basic offers the cross-sections, the Earth's field and the seabed map.</li>
+      <li><b>Options.</b> Here the map window, the |B| levels and the water depth. Everything else takes its usual value.</li>
+      <li><span class="ui">Run</span>.</li>
+    </ol>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/basic-plots.png" alt="A finished HVAC run in Basic, with the Plots and Results tabs" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A finished run in Basic</b> shows the standard plots. A line under the last plot gives the number of further plots that Advanced shows.</figcaption>
+    <ol class="keys">
+      <li>Two tabs: <span class="ui">Plots</span> and <span class="ui">Results</span>.</li>
+      <li><span class="ui">Export</span> saves the plot as an image (PNG) or its data (CSV).</li>
+      <li>The view bar in Basic: the probe, zoom in and out, reset, <span class="ui">Contours</span> and <span class="ui">Log colour</span> on maps, and <span class="ui">Log y</span> on line plots.</li>
+    </ol>
+  </figure>
+</section>
+
+<!-- ════════════════════ Help ════════════════════ -->
+<section class="chapter" id="help">
+  <h2><span class="num">3</span>Help inside the app</h2>
+  <p>You never need to leave the app to find out what something does. There are five kinds of help, all reached from the question-mark button at the top right.</p>
+
+  <h3>The welcome card</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/welcome.png" alt="The welcome card at the bottom right of the workspace" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The first time you open a project</b> a card appears at the bottom right.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Take the tour</span> walks round the screen, lighting up one part at a time.</li>
+      <li><span class="ui">I want to…</span> gives the steps for whatever you want to do.</li>
+    </ol>
+  </figure>
+
+  <h3>The Help menu</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/help-menu.png" alt="The Help menu open" width="800" height="260" loading="lazy"></button>
+    <figcaption><b>The Help menu.</b> In the desktop app it also has <span class="ui">Check for updates</span> and <span class="ui">What's new</span> (see <a href="#updates">Updates</a>).</figcaption>
+    <ol class="keys">
+      <li>The Help button, top right.</li>
+      <li><span class="ui">I want to…</span>: say what you want to do and get its steps. <kbd>Ctrl</kbd> <kbd>/</kbd> opens it from anywhere.</li>
+      <li><span class="ui">Take the tour</span>: a guided walk round the screen you are on.</li>
+      <li><span class="ui">User manual</span>: this document.</li>
+      <li><span class="ui">Glossary</span>: what the terms in the app mean.</li>
+    </ol>
+  </figure>
+
+  <h3>The guided tour</h3>
+  <p>The tour dims the screen and lights up one part at a time with a short explanation. Use <span class="ui">Next</span> and <span class="ui">Back</span>, or the arrow keys, and <kbd>Esc</kbd> to stop. It only visits what is on screen, so taking it on an open run explains the run's tabs and plot tools too.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/tour.png" alt="The guided tour lighting up the Basic and Advanced switch" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A step of the tour,</b> lighting up the <span class="ui">Basic</span> | <span class="ui">Advanced</span> switch.</figcaption>
+  </figure>
+
+  <h3>I want to…</h3>
+  <p>Say what you want to do and the app gives the complete steps for it. Open it from the Help menu, or press <kbd>Ctrl</kbd> <kbd>/</kbd> (<kbd>⌘</kbd> <kbd>/</kbd> on a Mac) at any time. The same list, with every job's steps, is the <a href="#i-want-to">first chapter of this manual</a>.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/i-want-to.png" alt="I want to…, with a job that needs Advanced open in a Basic project" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>I want to…</b> Each job is a list of steps and what you have at the end. Here a job that needs Advanced is open in a Basic project.</figcaption>
+    <ol class="keys">
+      <li>Describe what you want to do, in your own words. The list narrows as you type. The arrow keys move through it and <kbd>Enter</kbd> opens a job.</li>
+      <li>The jobs, in groups: getting started, modelling a cable, running and reading results, routes and areas, comparing and studying, figures and export, projects and data, and settings and help.</li>
+      <li><span class="ui">Switch to Advanced</span> appears when the job needs Advanced and the project is in Basic. Nothing in the project changes.</li>
+      <li><span class="ui">Show me</span> closes the dialog and lights up the part of the screen that step uses. Press <span class="ui">Back to the guide</span> to return.</li>
+      <li><span class="ui">Read more in the manual</span> opens the matching chapter of this manual.</li>
+    </ol>
+  </figure>
+  <p>A job marked <span class="ui">Advanced</span> needs the Advanced mode. In a Basic project it says so, with a <span class="ui">Switch to Advanced</span> button. <span class="ui">Related</span>, under the steps, links to the jobs people often do next.</p>
+
+  <h3>Hover help</h3>
+  <p>Rest the pointer on any button, field, tab or label for half a second and a tip says what it does. Tips also appear when you move through the screen with <kbd>Tab</kbd>. Every model parameter also has a small <span class="ui">i</span> beside its name with a longer explanation.</p>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/hover-tip.png" alt="A hover tip under the New run button" width="620" height="200" loading="lazy"></button>
+    <figcaption><b>A hover tip</b> under <span class="ui">New run</span>.</figcaption>
+  </figure>
+  <p>Once you know your way round, turn hover help off in Preferences. The <span class="ui">i</span> buttons stay.</p>
+
+  <h3>The glossary and preferences</h3>
+  <div class="layout-2">
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/glossary.png" alt="The glossary dialog" width="696" height="784" loading="lazy"></button>
+    <figcaption><b>The glossary</b> explains terms such as declination, lay length, scalar anomaly and sheath reduction factor. Type in the box to search it.</figcaption>
+  </figure>
+  <figure class="shot small" id="preferences">
+    <button class="frame" type="button"><img src="img/preferences.png" alt="The preferences dialog" width="472" height="602" loading="lazy"></button>
+    <figcaption><b>Preferences</b> choose the units for magnetic field (µT, mT, mG, G, nT or A/m), electric field (V/m, mV/m or µV/m) and the Earth's field (nT or µT), and turn hover help on or off. Units change what you see and what you export; stored runs are never changed.</figcaption>
+  </figure>
+  </div>
+</section>
+
+<!-- ════════════════════ Projects ════════════════════ -->
+<section class="chapter" id="projects">
+  <h2><span class="num">4</span>Projects</h2>
+  <p>A project holds one study: its model files, its runs and everything you have saved about them. You can have as many as you like.</p>
+
+  <h3>Starting a project</h3>
+  <ol class="steps">
+    <li>On the projects page press <span class="ui">New project</span>.</li>
+    <li>Type a name, and a description if it helps you find it later. Press <span class="ui">Create</span>.</li>
+    <li>The empty workspace opens. Add a model with the plus button beside <span class="ui">Cable models</span> (see <a href="#models">Models</a>).</li>
+  </ol>
+  <p>Not sure where to start? Press <span class="ui">Example project</span> instead. It makes a project called <i>Example project</i> with two HVAC cables, two DC cables, a North Sea route and area, a bathymetry area and six finished runs. It opens in Basic. Every picture in this manual comes from it, most of them in Advanced.</p>
+
+  <h3>Finding things</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/filter.png" alt="The sidebar filtered to show files and runs containing route" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The filter.</b> Press <kbd>Ctrl</kbd> <kbd>K</kbd> and type. The sidebar keeps only what matches, with the folders opened. Press <kbd>Esc</kbd> to clear it.</figcaption>
+  </figure>
+
+  <h3>The project summary</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/summary.png" alt="The project summary table" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Summary</b> (top bar, Advanced) lists every run with its analysis, input, status and headline numbers. Click a row to open that run.</figcaption>
+  </figure>
+
+  <h3>Sharing, renaming and deleting</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/project-menu.png" alt="The project menu open" width="800" height="200" loading="lazy"></button>
+    <figcaption><b>The project menu</b> (the three dots in the top bar).</figcaption>
+  </figure>
+  <ul>
+    <li><span class="ui">Export project</span> saves the whole project, with its files, batches and runs, as one <code>.json</code> file. Send it to a colleague or keep it as a copy.</li>
+    <li><span class="ui">Import project</span> on the projects page brings such a file back, on this computer or another. The imported project is a new copy; nothing is overwritten.</li>
+    <li>On the projects page, rest the pointer on a project for its <span class="ui">Settings</span> (rename it or change its description) and <span class="ui">Delete</span> buttons.</li>
+    <li>Files, batches and runs are deleted from their row in the sidebar. After any delete, <span class="ui">Undo</span> appears at the bottom of the screen for a few seconds.</li>
+  </ul>
+  <p>To keep a copy of <i>everything</i>, every project at once, use <span class="ui">File</span>, <span class="ui">Back up data</span> in the window's own menu. See <a href="#data">Your data</a>.</p>
+</section>
+
+<!-- ════════════════════ Models ════════════════════ -->
+<section class="chapter" id="models">
+  <h2><span class="num">5</span>Models: the inputs</h2>
+  <p>A model file holds the inputs for an analysis. There are five kinds, in three sidebar sections:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Section</th><th>File</th><th>What it describes</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td>Cable models</td><td>HVAC cable</td><td>A three-core AC cable: geometry, sheath, current, frequency, optional magnetic armour, burial</td><td>AC cross-section</td></tr>
+      <tr><td>Cable models</td><td>DC cable</td><td>A bipole, a monopole or a monopole with a return cable: radius, spacing, current, heading, location, burial</td><td>DC cross-section, route profile, area map</td></tr>
+      <tr><td>WMM models</td><td>WMM grid</td><td>An area (latitude and longitude bounds) and a date</td><td>Geomagnetic grid map, area map</td></tr>
+      <tr><td>WMM models</td><td>WMM line</td><td>A route as a list of waypoints, and a date</td><td>Geomagnetic route profile, route profile</td></tr>
+      <tr><td>Bathymetry</td><td>Bathymetry area</td><td>An area of seabed and land</td><td>Bathymetry map</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Adding a file</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/add-cable.png" alt="The add menu beside Cable models with HVAC cable and DC cable" width="720" height="360" loading="lazy"></button>
+    <figcaption><b>The plus button beside Cable models</b> offers the two cable kinds.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">HVAC cable</span>: a three-core AC export or array cable.</li>
+      <li><span class="ui">DC cable</span>: an HVDC bipole, monopole or monopole with return.</li>
+    </ol>
+  </figure>
+  <p>A new file opens straight away with sensible starting values. Change what you need and press <span class="ui">Save</span>. Fields that are still empty and required are outlined, and Save tells you which.</p>
+
+  <h3 id="hvac-model">An HVAC cable</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/hvac-form.png" alt="An HVAC cable file open for reading" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>An HVAC cable file.</b> A saved file opens read-only, so a stray click cannot change it.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Edit</span> unlocks the fields. Save or Discard when you are done.</li>
+      <li><span class="ui">Start from</span> fills in every cable value from a published cable. See below.</li>
+      <li>The <span class="ui">i</span> beside every field explains it and gives a typical value.</li>
+      <li><span class="ui">Magnetic armour</span> adds a steel-wire armour layer, with its own parameters (wires, wire diameter, armour lay length, permeability, armour electrical conductivity). Leave it off for a cable with non-magnetic armour.</li>
+      <li><span class="ui">Buried</span> puts the cable under the seabed at the burial depth you give, so results are reported at the seabed too.</li>
+    </ol>
+  </figure>
+  <p><span class="ui">Start from</span> offers two published cables: <i>CIGRE case 8, 220 kV export cable</i> (no magnetic armour; the values a new file starts with) and <i>CIGRE case 2, 30 kV array cable</i> (with magnetic steel-wire armour). Choosing one fills in every cable and armour value and sets the <span class="ui">Magnetic armour</span> switch; the name, tag and installation stay as they are. If your values already differ from both, the app asks before replacing them. It shows <i>Custom</i> whenever the values match neither cable, so you can start from a published cable and then change what you need.</p>
+  <p>The fields, with what they mean:</p>
+  <dl class="terms">
+    <dt>Conductor lay length</dt><dd>The distance along the cable for the three cores to twist once round each other.</dd>
+    <dt>Cable radius</dt><dd>The outer radius of the cable. Results start at this surface.</dd>
+    <dt>Sheath diameter and resistance</dt><dd>The metallic sheath round each core, which carries induced currents that reduce the field.</dd>
+    <dt>Frequency</dt><dd>50 or 60 Hz.</dd>
+    <dt>Current</dt><dd>The RMS current in each core, in amperes.</dd>
+    <dt>Conductor spacing</dt><dd>The centre-to-centre spacing of the cores. The cores sit on a circle of radius s / √3 from the cable's centre, the helix radius, which is worked out from the spacing and given in the legend of the drawing below.</dd>
+    <dt>Water depth</dt><dd>Optional. The depth of water above the seabed at the cable. Leave it blank if it is not known.</dd>
+  </dl>
+  <p>With <span class="ui">Magnetic armour</span> on, the armour has its own fields: the number of wires, the wire and armour diameters, the <b>armour lay length</b> (the distance along the cable for one armour wire to make a full turn), the wires' permeability (μr) and the <b>armour electrical conductivity</b>. The equivalent thickness of the armour is worked out from the wires, so it is not a field.</p>
+  <p>The drawing shows the cable in its surroundings, each layer labelled: <b>sediment</b> (hatched) below the <b>seabed</b>, where water meets sediment; <b>water</b> above it; and, when a <span class="ui">Water depth</span> is set, the <b>sea surface</b>, where air meets water, with <b>air</b> above. A buried cable sits the burial depth below the seabed; one that is not buried rests on it. Metres of water would make the cable a dot, so a long depth is drawn shorter, with a break on its dimension line and "not to scale" beside the value. The water depth is also the starting value of a cross-section run's <span class="ui">Water depth</span> option, and the maps then draw the sea surface when it lies inside them.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/cable-diagram.png" alt="The Installation section with the cable buried 1.5 m in 30 m of water, and the cross-section drawing below" width="848" height="596" loading="lazy"></button>
+    <figcaption><b>The cross-section drawing</b> under the fields redraws as you type, so a wrong radius or spacing shows at once. Here the armoured cable is buried 1.5 m below the seabed in 30 m of water. From the top: <b>air</b>, the <b>sea surface</b>, the <b>water</b>, the <b>seabed</b> and the hatched <b>sediment</b>, with the three cores (L1 to L3), their sheaths and the ring of armour wires. Both depths are too long to draw to scale, so their dimension lines are broken and say "not to scale".</figcaption>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/hvac-form-edit.png" alt="The HVAC cable file being edited" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Editing a file.</b></figcaption>
+    <ol class="keys">
+      <li><span class="ui">Save</span> keeps your changes. Runs made before keep the values they used.</li>
+      <li><span class="ui">Discard</span> puts the fields back as they were.</li>
+    </ol>
+  </figure>
+
+  <h3 id="dc-model">A DC cable</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/dc-form.png" alt="A DC cable file" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A DC cable file.</b> Choose the configuration first; the fields below follow it.</figcaption>
+    <ol class="keys one"><li><span class="ui">Cable configuration</span>: bipole, monopole, or monopole with return.</li></ol>
+  </figure>
+  <ul>
+    <li><b>Configuration.</b> <i>Bipole</i>: two conductors with opposite currents. <i>Monopole</i>: one conductor, the return through the sea or ground. <i>Monopole with return</i>: one conductor and a separate return cable.</li>
+    <li><b>Cable radius, pole spacing, return cable radius and spacing.</b> Blank spacings mean the cables touch. A bipole can also have a second circuit, its separation and polarity.</li>
+    <li><b>Cable azimuth (α)</b> is the heading of the cable, in degrees clockwise from true north. <b>Cable inclination (β)</b> tilts it up or down along that heading. In a route profile the azimuth comes from the route and the inclination from the seabed, so the typed values are used by the cross-section only.</li>
+    <li><b>Current</b> in amperes, and <b>Buried</b> with a burial depth.</li>
+    <li><b>Water depth</b>, optional: the depth of water above the seabed at the cable.</li>
+    <li><b>Background geomagnetic field</b>: the <span class="ui">Include</span> switch below the drawing. See below.</li>
+  </ul>
+  <p>As for an HVAC cable, the drawing labels the <b>air</b>, the <b>sea surface</b> (when a water depth is set), the <b>water</b>, the <b>seabed</b> and the <b>sediment</b>. Cables that are not buried rest on the seabed by their common base. A depth too long to draw to scale has a break on its dimension line and says "not to scale". The water depth also starts a cross-section run's <span class="ui">Water depth</span> option.</p>
+  <p><b>Background geomagnetic field.</b> The <span class="ui">Include</span> switch decides whether the cable is judged against the Earth's field. <i>On</i>: the <span class="ui">Location</span> and <span class="ui">Earth field</span> sections appear, with the directions of the cable and the field, and a cross-section shows how the cable changes the Earth's field as well as the cable's own field. <i>Off</i>: those sections and the two direction fields (<span class="ui">Cable azimuth (α)</span> and <span class="ui">Cable inclination (β)</span>) are hidden, and a cross-section gives only the cable's own field, with its profiles and the reach of each level. The route profile and the area map need the Earth's field, so they cannot be run on a cable with the switch off; the run builder says why. A new file starts with the switch off in a Basic project and on in an Advanced one, and you can change it whenever you edit the file.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/dc-form-lower.png" alt="The background geomagnetic field switch and the location and Earth field parts of a DC cable file being edited" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The cable's location and the Earth's field there,</b> while editing. A DC cable is judged against the Earth's field where it lies.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Include</span> turns the background geomagnetic field on or off. The parts below are shown only while it is on.</li>
+      <li>Type the latitude and longitude, or click the map to place the cable (the map needs a <a href="#map-key">map key</a>; typing does not).</li>
+      <li><span class="ui">Look up</span> fills in the Earth's field at that place from the World Magnetic Model.</li>
+      <li><span class="ui">Map figure…</span> makes a map of the cable's location for a report (Advanced). See <a href="#map-figures">Map figures</a>.</li>
+    </ol>
+  </figure>
+  <p>The lookup uses WMM2025 for the <span class="ui">WMM date</span> you give, or today if it is blank; the model covers 2025 to 2029. It fills <span class="ui">Bx</span> (north), <span class="ui">By</span> (east) and <span class="ui">Bz</span> (down), in nT. You can also type them yourself, for example from a site survey.</p>
+
+  <h3 id="wmm-grid">A WMM grid: an area</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/wmm-grid-form.png" alt="A WMM grid file" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A WMM grid.</b> Drag a box on the map, or type the four bounds. The box follows what you type once all four are valid. <span class="ui">Map figure…</span> (Advanced) makes a map of the area.</figcaption>
+  </figure>
+
+  <h3 id="wmm-line">A WMM line: a route</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/wmm-line-form.png" alt="A WMM line file" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A WMM line.</b> Click on the map to add waypoints, or edit the list. <span class="ui">Import CSV…</span> reads a file of latitudes and longitudes; <span class="ui">Download CSV</span> saves the route. <span class="ui">Map figure…</span> (Advanced) makes a map of it for a report.</figcaption>
+  </figure>
+  <p>The CSV needs one waypoint per row with latitude and longitude columns, in decimal degrees. A header row is optional. The route between waypoints is followed along the great circle.</p>
+
+  <h3 id="bathymetry-area">A bathymetry area</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/bathymetry-form.png" alt="A bathymetry area file with its preview" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A bathymetry area.</b> Type the bounds, or fit them round one of your routes. The preview shows the seabed and land from the built-in relief, and needs no map key. <span class="ui">Map figure…</span> (Advanced) makes a map of the area.</figcaption>
+  </figure>
+  <p>The relief is NOAA's ETOPO 2022 world model at 60 arc-seconds (about 1.8 km), built into the app. It is also used by the route profile and the area map for the water depth and the seabed slope.</p>
+
+  <h3 id="units-input">Typing values in other units</h3>
+  <p>Each number box in a form has its unit at the right, such as <span class="ui">m</span> or <span class="ui">A</span>. Press it to open the unit picker and choose another unit: lengths in m, cm, mm or km, currents in A or kA, fields in nT or µT, and so on.</p>
+  <ol class="steps">
+    <li>Press the unit at the right of the box and choose the unit you have the value in, for example <span class="ui">mm</span>.</li>
+    <li>The number in the box converts to the new unit. Type your value.</li>
+    <li>Press <span class="ui">Save</span>.</li>
+  </ol>
+  <p>The file stores the value in its own unit whatever unit you typed it in, so runs, batches and exported projects are unaffected. The units results are shown in are set separately, in <a href="#preferences">Preferences</a>.</p>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/unit-picker.png" alt="The unit menu of the Cable radius field open, offering m, cm and mm" width="848" height="344" loading="lazy"></button>
+    <figcaption><b>The unit picker</b> of <span class="ui">Cable radius</span>, while editing the file.</figcaption>
+    <ol class="keys">
+      <li>The unit at the right of the box. Press it to open the menu.</li>
+      <li>The units this value may be typed in. The one in use is lit.</li>
+    </ol>
+  </figure>
+</section>
+
+<!-- ════════════════════ Runs ════════════════════ -->
+<section class="chapter" id="runs">
+  <h2><span class="num">6</span>Running an analysis</h2>
+  <p>A run is one analysis of one file. Press <span class="ui">New run</span> in the top bar, or the play button that appears on a file's row when you rest the pointer on it (that one picks the file for you).</p>
+  <div class="note">
+    <b>Basic and Advanced runs.</b>
+    Basic offers the cross-sections, the Earth's field and the seabed map, each with a few options. The route profile, the area map, batch runs, every option and <span class="ui">Compare runs</span> are in Advanced. The pictures here are in Advanced, apart from the one in <a href="#modes">Basic and Advanced</a>.
+  </div>
+
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/run-builder-hvac.png" alt="The run builder set up for an HVAC cross-section" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Setting up a run.</b> Three columns, left to right, then Run.</figcaption>
+    <ol class="keys">
+      <li><b>Input.</b> Choose the file. <span class="ui">Parameters</span> shows its values; <span class="ui">Edit file</span> opens it.</li>
+      <li><b>Analysis.</b> Only analyses that fit the file are offered. <span class="ui">About this model</span> says what it computes and assumes.</li>
+      <li><b>Options.</b> The settings for this analysis: mesh, plot window, levels to report, and so on. Each says under it what it does.</li>
+      <li><b>Run name and notes.</b> A name is made for you; change it if you like. Notes are for you: what the run is for, what to look at.</li>
+      <li><span class="ui">Run</span>. If something is missing, the button says what.</li>
+    </ol>
+  </figure>
+
+  <h3>The analyses</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Analysis</th><th>Input</th><th>Second input</th><th>Gives you</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#hvac">Cross-section field map</a></td><td>HVAC cable</td><td></td><td>|B| and |E| around the cable, reach of each level, seabed widths</td></tr>
+      <tr><td><a href="#dc">Cross-section field map</a></td><td>DC cable</td><td></td><td>The cable's field and its effect on the Earth's field</td></tr>
+      <tr><td><a href="#route">Route profile</a></td><td>DC cable</td><td>WMM line</td><td>The field all along a route, with the seabed</td></tr>
+      <tr><td><a href="#area">Area map</a></td><td>DC cable</td><td>WMM grid</td><td>The effect at every point of an area</td></tr>
+      <tr><td><a href="#geomagnetic">Geomagnetic grid map</a></td><td>WMM grid</td><td></td><td>The Earth's field over an area</td></tr>
+      <tr><td><a href="#geomagnetic">Geomagnetic route profile</a></td><td>WMM line</td><td></td><td>The Earth's field along a route</td></tr>
+      <tr><td><a href="#seabed">Bathymetry map</a></td><td>Bathymetry area</td><td></td><td>Seabed depth and land height</td></tr>
+      <tr><td><a href="#batches">Batch field sweep</a></td><td>A batch</td><td></td><td>Every run of a batch, with peak values and sensitivity</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Common options</h3>
+  <dl class="terms">
+    <dt>Mesh</dt><dd>How finely the cross-section is computed. <i>Fine</i> is the best start; <i>Standard</i> is quickest; <i>Ultra</i> is for final figures. The mesh is finest at the cable surface and coarser further out, so conductors stay round at any zoom.</dd>
+    <dt>X and Y min and max</dt><dd>The window of the cross-section maps, in metres from the cable centre.</dd>
+    <dt>Levels</dt><dd>Field values to report: how far each reaches, and how wide a strip of seabed is above it. Blank uses 1, 10 and 100 µT.</dd>
+    <dt>Water depth</dt><dd>Follows the field from the seabed up to the sea surface. Blank stops at the radial limit.</dd>
+    <dt>Colour scale</dt><dd>The palette of the maps. You can change it later on the plot too.</dd>
+    <dt>Date</dt><dd>For the Earth's field. Blank uses the file's date, or today.</dd>
+  </dl>
+
+  <h3>While it runs, and after</h3>
+  <p>The status line shows progress. Most single runs take a few seconds. You can keep working; the run carries on and appears in the sidebar under <span class="ui">Runs</span> with a green dot when it is done.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/run-header.png" alt="The top of a finished run" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A finished run.</b> Its settings are locked, so a run always matches its results.</figcaption>
+    <ol class="keys">
+      <li>The run's name. Renaming saves as you type.</li>
+      <li>Notes, saved with the run.</li>
+      <li><span class="ui">Compare runs</span> sets two or more runs side by side.</li>
+      <li><span class="ui">Edit as new</span> copies the settings into a new run you can change.</li>
+      <li><span class="ui">Re-run</span> runs it again as it is, as the next number in the series. Use it after editing the file.</li>
+      <li>How long it took and when.</li>
+    </ol>
+  </figure>
+</section>
+
+<!-- ════════════════════ Reading ════════════════════ -->
+<section class="chapter" id="reading">
+  <h2><span class="num">7</span>Reading a run</h2>
+  <p>Every run has the same tabs and the same plot cards, so once you can read one you can read them all.</p>
+  <div class="note">
+    <b>Basic shows the essentials of a run.</b>
+    The <span class="ui">Plots</span> and <span class="ui">Results</span> tabs, the standard plots and the simpler view bar. The pictures here are in Advanced, which adds the <span class="ui">File info</span> and <span class="ui">Log</span> tabs, <span class="ui">Report</span>, <span class="ui">Analyse</span>, <span class="ui">Pop out</span>, <span class="ui">Measure</span>, the colour panel and the rest of the plots. Switch with <span class="ui">Basic</span> | <span class="ui">Advanced</span> in the top bar.
+  </div>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/hvac-plots.png" alt="The Plots tab of an HVAC run" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The Plots tab.</b></figcaption>
+    <ol class="keys">
+      <li>The tabs. <span class="ui">Plots</span>: every plot. <span class="ui">Results</span>: the numbers. <span class="ui">File info</span>: the exact inputs used. <span class="ui">Log</span>: what the engine did. File info and Log are in Advanced.</li>
+      <li><span class="ui">Report</span> writes the whole run up as one document. See <a href="#report">Reports</a>. Advanced only.</li>
+      <li>The card's actions: <span class="ui">Analyse</span>, <span class="ui">Export</span> and <span class="ui">Pop out</span> (opens the plot in its own window). On narrow cards they show as icons. Basic keeps <span class="ui">Export</span> only.</li>
+      <li>The view bar: the tools for this plot.</li>
+    </ol>
+  </figure>
+
+  <h3>The view bar</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/plot-toolbar.png" alt="The view bar of a plot" width="557" height="44" loading="lazy"></button>
+  </figure>
+  <p>From the left:</p>
+  <ul>
+    <li><b>Probe</b> (crosshair, on by default): move over the plot to read values; click to pin a value.</li>
+    <li><b>Pan</b> (hand): drag to move the view.</li>
+    <li><b>Box zoom</b>: drag a rectangle to zoom into it.</li>
+    <li><b>Measure</b> (ruler): drag a line to get its length. On a map you then get <span class="ui">CSV</span> (the values along the line) and <span class="ui">Profile</span> (a plot of them).</li>
+    <li><b>Zoom out, zoom in, reset.</b> Double-click the plot also resets.</li>
+    <li><b>Contours</b>, <b>log colour</b> and the <b>colour panel</b> (palette, range, scale) on maps; <b>log y</b>, <b>log x</b> and markers on line plots.</li>
+    <li>The keyboard button at the right lists the shortcuts.</li>
+  </ul>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/hvac-map-hover.png" alt="A map with the crosshair showing a value" width="575" height="548" loading="lazy"></button>
+    <figcaption><b>Reading a value.</b> The strip under the plot shows x, y and the value at the pointer, with units. On maps, clicks snap to the cable and conductor centres.</figcaption>
+  </figure>
+  <p>The hints under each plot say what the mouse does: <kbd>Scroll</kbd> zooms, <kbd>Drag</kbd> pans, <kbd>Click</kbd> pins a value, <kbd>Double-click</kbd> resets.</p>
+
+  <h3 id="contours">Your own contour levels</h3>
+  <p>Contours are drawn at round levels chosen for the map. To draw them at levels you choose (in Advanced):</p>
+  <ol class="steps">
+    <li>Press <span class="ui">Colours</span> in the map's view bar.</li>
+    <li>Under <span class="ui">Contours</span>, choose <span class="ui">Custom</span> instead of <span class="ui">Automatic</span>.</li>
+    <li>Type the levels separated by commas, such as <code>1, 10, 100</code>, or a range written as start:step:stop, such as <code>0:5:50</code> for every 5 from 0 to 50.</li>
+    <li>Turn on <span class="ui">Label the levels</span> to write each level on its line.</li>
+  </ol>
+  <p>The levels are in the units the map is shown in. A figure for a report or paper made from the map keeps the same contours and labels.</p>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/contours.png" alt="The colour scale panel with custom contour levels at 10, 50, 100, 500 and 1000 µT, labelled on the map" width="575" height="561" loading="lazy"></button>
+    <figcaption><b>Custom contours</b> at 10, 50, 100, 500 and 1000 µT, each labelled on its line.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Colours</span> opens the colour scale panel.</li>
+      <li><span class="ui">Automatic</span> | <span class="ui">Custom</span> chooses who sets the levels.</li>
+      <li><span class="ui">Levels</span>: the values, in the map's units. Press <kbd>Enter</kbd> to apply them.</li>
+      <li><span class="ui">Label the levels</span> writes each value on its line.</li>
+    </ol>
+  </figure>
+
+  <h3>Results, File info and Log</h3>
+  <p><span class="ui">Results</span> is in both modes; Basic shows its headline tables. <span class="ui">File info</span> and <span class="ui">Log</span> are in Advanced.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/hvac-results.png" alt="The Results tab of an HVAC run" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Results</b> gives the headline number first, then tables grouped by topic. Rest the pointer on a less obvious label to have it explained. Each table copies or saves as CSV.</figcaption>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/file-info.png" alt="The File info tab" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>File info</b> is the exact set of inputs this run used, with the software version and the WMM release. If you edit the file later, this is what tells you what the run saw.</figcaption>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/log.png" alt="The Log tab" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Log</b> lists what the engine did and any warnings, such as a level not reached within the window.</figcaption>
+  </figure>
+</section>
+
+<!-- ════════════════════ HVAC ════════════════════ -->
+<section class="chapter" id="hvac">
+  <h2><span class="num">8</span>AC cable cross-section</h2>
+  <p>The field around a three-core HVAC cable. Because the cores twist along the cable (one turn per lay length), the field at a fixed point changes as you move along the cable. The maps show one plane, and the profiles show what happens round, along and away from the cable.</p>
+
+  <h3>Doing it</h3>
+  <ol class="steps">
+    <li>Add an HVAC cable (plus button beside <span class="ui">Cable models</span>, <span class="ui">HVAC cable</span>), enter its values and save.</li>
+    <li>Press the play button on its row. <span class="ui">Cross-section field map</span> is chosen for you.</li>
+    <li>Check the levels, and add the water depth if you want the field followed to the sea surface. In Advanced, choose the mesh too: <span class="ui">Fine</span> is the best start. Press <span class="ui">Run</span>.</li>
+  </ol>
+
+  <h3>The plots</h3>
+  <div class="plots">
+    <div class="plot"><b>Magnetic field |B|</b><p>The magnitude of the magnetic field over the cross-section, at the axial plane z given under the title (half a lay length by default). The three cores are drawn where they sit at that plane, labelled L1 to L3.</p><p class="look">Look for: the bright ring at the cable surface and how fast the colours fall away. Colours are logarithmic for magnitudes spanning several decades; contours fall on round values.</p></div>
+    <div class="plot"><b>Electric field |E|</b><p>The induced electric field over the same plane, in V/m (or your chosen unit).</p></div>
+    <div class="plot"><b>|B| against distance from the cable</b><p>|B| along the horizontal line through the cable centre, left and right of the surface, out to the radial limit. The main curve, <b>Largest over one lay length</b>, is the envelope: the largest value at each distance as the cores turn past over one lay length. It is the same on both sides. In Advanced, a thinner <b>One plane</b> curve per current in <span class="ui">Profile currents</span> follows it as detail: at that one plane a core lies towards one side and a gap between cores towards the other, so its two sides differ.</p><p class="look">Look for: the envelope is the safe, worst-case curve; a one-plane curve never rises above it.</p></div>
+    <div class="plot"><b>|E| against distance from the cable</b><p>The same for the electric field.</p></div>
+    <div class="plot"><b>|B| around the cable, on the cable surface</b><p>A polar plot of |B| at a fixed radius (the cable surface unless you set <span class="ui">Azimuthal radius</span>). The ripple shows where the cores are closest to the surface.</p></div>
+    <div class="plot"><b>|E| around the cable</b><p>The same for the electric field.</p></div>
+    <div class="plot"><b>|B| along the cable</b><p>|B| on the surface at φ = 0° over one lay length. The peaks are where a core passes under that point.</p></div>
+    <div class="plot"><b>|E| along the cable</b><p>The same for the electric field.</p></div>
+    <div class="plot"><b>|B| above the cable</b><p>Straight up from the seabed over the cable, the largest value over one lay length, with dashed lines at your |B| levels. With a water depth it runs to the sea surface.</p><p class="look">Look for: where the curve crosses each dashed line; the height is given in Results.</p></div>
+    <div class="plot"><b>|E| above the cable</b><p>The same for the electric field.</p></div>
+  </div>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/profile-envelope.png" alt="The |B| and |E| against distance from the cable plots, each with two curves" width="1125" height="532" loading="lazy"></button>
+    <figcaption><b>The field against distance from the cable,</b> in Advanced.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Largest over one lay length</span>: the main curve, the largest value at each distance as the cores turn past. It is the same on both sides of the cable.</li>
+      <li><span class="ui">One plane, 1135 A</span>: the detail curve at the map's plane, one per profile current. It never rises above the main curve and its two sides can differ. Click a chip to hide or show its curve.</li>
+    </ol>
+  </figure>
+  <p>With <span class="ui">Field output</span> set to <i>Components</i> or <i>Ellipse</i>, extra maps show |Bx|, |By|, |Bz| or the axes of the field's polarisation ellipse. A buried cable has the seabed drawn as a dashed line.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/hvac-results-exposure.png" alt="Reach and seabed tables in the Results tab" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The results that answer most questions.</b></figcaption>
+  </figure>
+  <dl class="terms">
+    <dt>Peak resultant |B|</dt><dd>The largest field, as the phasor magnitude (an RMS-like value). The true peak over a cycle is <i>Max instantaneous |B|</i>.</dd>
+    <dt>Sheath reduction factor</dt><dd>How much the currents in the sheaths reduce the field: 1 means no reduction.</dd>
+    <dt>Distance to each level</dt><dd>How far from the cable axis each level reaches: along the plotted line, and the worst case in any direction anywhere along a lay length, with its direction.</dd>
+    <dt>Seabed above each level</dt><dd>The width of seabed over the cable where the field is above each level, and where that strip starts and ends.</dd>
+    <dt>Field above the cable</dt><dd>The field 1 m above the seabed, and the height up to which each level is reached.</dd>
+    <dt>Polarisation</dt><dd>The largest and smallest instantaneous fields over a cycle, and the ellipticity (0 is a line, 1 a circle).</dd>
+  </dl>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ DC ════════════════════ -->
+<section class="chapter" id="dc">
+  <h2><span class="num">9</span>DC cable cross-section</h2>
+  <p>A DC cable makes a steady magnetic field. Near the cable that field is far stronger than the Earth's; further out it adds to the Earth's field, changing its strength and its direction. That is what a compass or a magnetometer notices, and what this analysis shows.</p>
+
+  <h3>Doing it</h3>
+  <ol class="steps">
+    <li>Add a DC cable, choose its configuration, and set its current. To see how it changes the Earth's field, switch on <span class="ui">Include</span> under Background geomagnetic field, then set its location on the map (for the Earth's field) and its azimuth. Save.</li>
+    <li>Press its play button and run <span class="ui">Cross-section field map</span>.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/dc-plots.png" alt="The DC run's Plots tab with the compass card" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Field and cable directions</b> heads the Plots tab: a plan view of the cable's heading and the Earth's field, with the angles between them and the Earth's field resolved along, across and down.</figcaption>
+  </figure>
+
+  <h3>The plots</h3>
+  <div class="plots">
+    <div class="plot"><b>DC bipole |B| (or monopole)</b><p>The cable's own field over the cross-section, without the Earth's, in µT.</p></div>
+    <div class="plot"><b>Earth-field magnitude perturbation</b><p>How the total field's strength compares with the Earth's alone, as log₁₀(|B_total| / |B_earth|). Zero (white) is unchanged; red is stronger; blue weaker. The line marks where the cable's field equals the Earth's.</p></div>
+    <div class="plot"><b>Earth-field direction change</b><p>The angle, 0° to 180°, between the total field and the undisturbed Earth field. This is the compass error at that point.</p></div>
+    <div class="plot"><b>Earth-field anomaly</b><p>The size of the change to the field vector, |ΔB|, in nT. It equals the cable's own field.</p></div>
+    <div class="plot"><b>Scalar anomaly ΔF</b><p>|B_total| − |B_earth|: the change in field strength a total-field magnetometer records. Positive red, negative blue; the colours cover 98 % of the area.</p></div>
+    <div class="plot"><b>Scalar anomaly gradient</b><p>How fast ΔF changes across the section, in nT/m. Gradiometers respond to this.</p></div>
+    <div class="plot"><b>|B| against distance from the cable</b><p>Along the line through the conductor centres, left and right of the outer surfaces.</p></div>
+    <div class="plot"><b>|B| above the cable</b> and <b>Field direction above the cable</b><p>Straight up from the seabed over the cable centre: the field strength and the change of direction.</p></div>
+    <div class="plot"><b>Effect against cable heading</b><p>The same site, Earth's field, current and cable, turned to every heading in 5° steps. North is up and bearings run clockwise. It shows which headings disturb the field most and least.</p></div>
+  </div>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/dc-plots-more.png" alt="The scalar anomaly maps" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The scalar anomaly ΔF and its gradient.</b></figcaption>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/dc-heading-rose.png" alt="The effect against cable heading rose" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Effect against cable heading,</b> with the best and worst headings listed in Results.</figcaption>
+  </figure>
+  <p>Results add the peak field on the conductor surfaces, the largest anomaly and direction change, how far each level reaches, the seabed width that sees a direction change over the threshold (1° unless you change <span class="ui">Disturbed width at</span>), and the ΔF levels.</p>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Route ════════════════════ -->
+<section class="chapter" id="route">
+  <h2><span class="num">10</span>DC cable along a route</h2>
+  <p>The route profile lays your DC cable along a real route. At every sample it takes the Earth's field from the WMM, the cable's heading from the route, and the water depth and slope from the built-in seabed relief, then works out the field across a corridor either side of the cable.</p>
+  <div class="note"><b>The route profile is in Advanced.</b> Switch with <span class="ui">Basic</span> | <span class="ui">Advanced</span> in the top bar.</div>
+
+  <h3>Doing it</h3>
+  <ol class="steps">
+    <li>Make a WMM line for the route (plus button beside <span class="ui">WMM models</span>, <span class="ui">WMM line</span>), by clicking the map or importing a CSV.</li>
+    <li>Press <span class="ui">New run</span>. Choose the DC cable as input, <span class="ui">Route profile</span> as analysis, and the route as <span class="ui">WMM line file</span>. The cable needs <span class="ui">Include</span> switched on under Background geomagnetic field; its azimuth comes from the route and its inclination from the seabed.</li>
+    <li>Set the options below, and press <span class="ui">Run</span>.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/run-builder-route.png" alt="Route profile options" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Route profile options.</b></figcaption>
+    <ol class="keys">
+      <li><span class="ui">Installation along the route</span>: stretches that are buried at another depth, laid on the seabed, or under a rock berm. Press <span class="ui">Add a stretch</span> for each, with its start and end in km. Elsewhere the cable file's burial applies.</li>
+      <li><span class="ui">Sensor level</span>: a third level, such as a magnetometer towed 5 m above the seabed, with corridors of its own.</li>
+    </ol>
+  </figure>
+  <dl class="terms">
+    <dt>Step size</dt><dd>Distance between samples along the route.</dd>
+    <dt>Seabed depth</dt><dd><i>World bathymetry</i> takes it from the relief; <i>Fixed depth</i> uses one water depth all along.</dd>
+    <dt>Corridors</dt><dd>How far either side of the cable to compute, at the seabed and at the surface. Blank picks a width that covers the disturbance.</dd>
+    <dt>Disturbed width at</dt><dd>The direction change that counts as disturbed, 1° by default.</dd>
+    <dt>Summary stretches</dt><dd>Length of each row of the summary by distance.</dd>
+  </dl>
+
+  <h3>The route explorer</h3>
+  <p>A route run opens on the route explorer: one place for every plot of the run, tied to one chosen point on the route.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-explorer.png" alt="The route explorer" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The route explorer.</b> The corridor map runs the whole length of the route; the lime line is the chosen point.</figcaption>
+    <ol class="keys">
+      <li>Level: <span class="ui">Seabed</span>, <span class="ui">Sea surface</span> or <span class="ui">Sensor level</span>.</li>
+      <li>Quantity: direction change, field strength, scalar anomaly, compass deviation, cable field.</li>
+      <li>Play moves the point along the route by itself.</li>
+      <li>The slider chooses the point. You can also click the corridor map or a profile.</li>
+      <li><span class="ui">Pin as A</span> keeps this point to compare with another.</li>
+      <li>The chosen point: distance, position, depth, heading, inclination, installation and the Earth's field there.</li>
+    </ol>
+  </figure>
+  <p>The corridor map shows the chosen quantity at the chosen level along the route (x, in km) and across it (y, in metres either side of the cable). Read it like a strip map: a wide bright band is a long, wide disturbance.</p>
+
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-explorer-panel.png" alt="The cross-section at the chosen point beside the map views" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Below the slider</b>, the cross-section at the chosen point and the route views.</figcaption>
+    <ol class="keys">
+      <li>The cross-section at this point, computed in the app as you move. The white line is the threshold: inside it the field direction changes by more than 1°.</li>
+      <li><span class="ui">Open as a cross-section run</span> makes a full DC cross-section run for this exact point, with all its plots and results.</li>
+      <li>The views: <span class="ui">Map</span> (the route on a map, needs a map key; press the colour scale under it to change its colours and its range), <span class="ui">3D</span>, <span class="ui">Close-up</span> and <span class="ui">Headings</span>.</li>
+    </ol>
+  </figure>
+
+  <h4>3D</h4>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-3d.png" alt="The 3D view of the route and seabed" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The 3D overview:</b> the seabed and land along the route, the cable, and the corridor coloured by the chosen quantity. Heights and widths are exaggerated so the route can be seen; the legend gives the factors. Drag to orbit, scroll to zoom, click the route to choose a point, double-click for the close-up.</figcaption>
+  </figure>
+  <h4>Close-up</h4>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-closeup.png" alt="The true-scale close-up at the chosen point" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The close-up</b> is true scale: the cross-section as the front face, the cable running back from it, the seabed coloured by the field and the disturbed width marked. <span class="ui">Oblique</span> and <span class="ui">Face on</span> set the camera; the scale bar and north arrow follow you round.</figcaption>
+  </figure>
+  <h4>Headings</h4>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-headings.png" alt="The headings rose at the chosen point" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Headings:</b> at this point, how the effect would change if the cable ran on another bearing. North is up.</figcaption>
+  </figure>
+
+  <h3>Profiles along the route</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-strips.png" alt="Profiles along the route" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The profiles</b> under the explorer, in pairs. The lime line follows the chosen point; a dashed line marks A.</figcaption>
+  </figure>
+  <div class="plots">
+    <div class="plot"><b>Largest direction change (or compass deviation) and seabed width</b><p>The largest value across the corridor at each sample, and the width of seabed (or surface) where the direction changes by more than the threshold.</p></div>
+    <div class="plot"><b>Seabed along the route and cable inclination</b><p>The seabed elevation (negative below sea level) and the inclination of the cable as it follows the seabed. A positive inclination rises along the route.</p></div>
+    <div class="plot"><b>Cable and Earth-field directions and the Earth's field strength</b><p>Bearings of the cable and the horizontal Earth field from true north, and the Earth's field strength from the WMM.</p></div>
+    <div class="plot"><b>Cable installation along the route</b><p>Burial depth to the cable centre and rock berm height, where you set stretches.</p></div>
+  </div>
+
+  <h3>Summary by distance</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-summary.png" alt="The summary by distance table" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Summary by distance:</b> one row per stretch of route with the depth, installation and the largest effects. <span class="ui">Table CSV</span> saves the table; <span class="ui">Samples CSV</span> saves every sample.</figcaption>
+  </figure>
+
+  <h3>Comparing two points</h3>
+  <ol class="steps">
+    <li>Move to the first point and press <span class="ui">Pin as A</span>.</li>
+    <li>Move to the second point and press <span class="ui">Compare A and B</span>.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/route-compare.png" alt="Comparing points A and B" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A and B side by side:</b> the conditions at each point, then one tab per quantity that differs, with the cross-section at A, at B and the difference A − B, and the profiles across the cable.</figcaption>
+  </figure>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Area ════════════════════ -->
+<section class="chapter" id="area">
+  <h2><span class="num">11</span>Area map: where to put a route</h2>
+  <p>The area map places your DC cable at every point of a WMM grid, as if a route passed there, and maps the result. With <span class="ui">Worst at each point</span> it tries every heading (every 10° by default) and keeps the worst, so the maps show the most a cable through that point could disturb.</p>
+  <div class="note"><b>The area map is in Advanced.</b> Switch with <span class="ui">Basic</span> | <span class="ui">Advanced</span> in the top bar.</div>
+  <ol class="steps">
+    <li>Make a WMM grid of the area.</li>
+    <li>Press <span class="ui">New run</span>, choose the DC cable, <span class="ui">Area map</span> and the grid as <span class="ui">WMM grid file</span>.</li>
+    <li>Choose the resolution (at most 10,000 points) and the heading, and run it.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/area-map.png" alt="The area map plots" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Area map plots.</b> Land is left blank.</figcaption>
+  </figure>
+  <div class="plots">
+    <div class="plot"><b>Seabed width with a direction change over 1°</b><p>The width of disturbed seabed a cable through each point would cause.</p></div>
+    <div class="plot"><b>Largest field direction change at the seabed</b> and <b>Largest scalar anomaly |ΔF| at the seabed</b><p>The largest effects at the seabed over the cable.</p></div>
+    <div class="plot"><b>Largest compass deviation at the sea surface</b>, <b>Cable field at the sea surface</b> and <b>Largest scalar anomaly at the sea surface</b><p>What a ship's compass or a surface magnetometer would see. Left out where the water is shallower than the limit you set.</p></div>
+    <div class="plot"><b>Cable heading with the widest disturbed seabed</b> and <b>with the largest compass deviation</b><p>The worst heading at each point, as a bearing from true north.</p></div>
+    <div class="plot"><b>Water depth</b><p>From the built-in relief.</p></div>
+  </div>
+  <p>Results give the largest of each, and the latitude and longitude where it happens.</p>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Geomagnetic ════════════════════ -->
+<section class="chapter" id="geomagnetic">
+  <h2><span class="num">12</span>The Earth's field</h2>
+  <p>The World Magnetic Model (WMM2025) gives the Earth's main field anywhere, for any date from 2025 to 2029. Two analyses show it.</p>
+  <h3>Geomagnetic grid map</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/wmm-grid-map.png" alt="Geomagnetic grid map" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Four maps over a WMM grid.</b></figcaption>
+  </figure>
+  <dl class="terms">
+    <dt>Total intensity F</dt><dd>The strength of the field, in nT.</dd>
+    <dt>Horizontal intensity H</dt><dd>The strength of its horizontal part, which a compass needle feels.</dd>
+    <dt>Declination D</dt><dd>The angle between magnetic north and true north, positive east.</dd>
+    <dt>Inclination I</dt><dd>The dip of the field below the horizontal, positive down.</dd>
+  </dl>
+  <h3>Geomagnetic route profile</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/wmm-line-profile.png" alt="Geomagnetic route profile" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>F, H and D along a WMM line,</b> with the route on a map coloured by value when a map key is set.</figcaption>
+  </figure>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Seabed ════════════════════ -->
+<section class="chapter" id="seabed">
+  <h2><span class="num">13</span>The seabed</h2>
+  <p>Run <span class="ui">Bathymetry map</span> on a bathymetry area for a relief map of the seabed and land.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/bathymetry-map.png" alt="Bathymetry map" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Seabed and land elevation:</b> blues below sea level from deep to shallow, a step at the coastline, then greens and browns on land. Results give the shallowest and deepest water and the share of the area under the sea.</figcaption>
+  </figure>
+  <p>The data are NOAA ETOPO 2022 at 60 arc-seconds. That is about 1.8 km between points, which is right for routes and areas but too coarse for features smaller than that.</p>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Batches ════════════════════ -->
+<section class="chapter" id="batches">
+  <h2><span class="num">14</span>Batches and sensitivity</h2>
+  <p>A batch is a set of copies of one cable file with some parameters changed. Run it once and you have every variation, side by side.</p>
+  <div class="note"><b>Batches are in Advanced.</b> Switch with <span class="ui">Basic</span> | <span class="ui">Advanced</span> in the top bar.</div>
+  <h3>Making a batch</h3>
+  <ol class="steps">
+    <li>Rest the pointer on a cable in the sidebar and press its batch button (the stack icon).</li>
+    <li>Follow the four steps: name, type, sweeps, review.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/batch-wizard-name.png" alt="The batch wizard, first step" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Step 1, name.</b></figcaption>
+    <ol class="keys">
+      <li>The four steps. You can go back to any finished step.</li>
+      <li>The batch name. Its tag (used to refer to it) is made from the name.</li>
+      <li><span class="ui">Next</span>.</li>
+    </ol>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/batch-wizard-type.png" alt="The batch wizard, type step" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Step 2, type.</b> For an HVAC cable, magnetic armour or not. For a DC cable, vary the cable's parameters, or move it along a route and through dates.</figcaption>
+    <ol class="keys one"><li>The batch type.</li></ol>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/batch-wizard-sweeps.png" alt="The batch wizard, sweeps step" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Step 3, sweeps.</b> The counter at the bottom shows how many files the batch will make: green is quick, amber is a while, red is long, and more than 500 is not allowed.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Every combination</span> tries every combination of the ranges or lists you give. <span class="ui">One at a time (sensitivity)</span> changes each ticked parameter to a low and a high value with the rest at the base.</li>
+      <li>Tick a parameter to vary it, then give its range, as a percentage of the base or as numbers.</li>
+    </ol>
+  </figure>
+  <p>Step 4 shows what will be made. Press <span class="ui">Generate</span>. The batch appears under its cable in the sidebar.</p>
+
+  <h3>Running a batch and reading it</h3>
+  <ol class="steps">
+    <li>Rest the pointer on the batch in the sidebar and press its play button. <span class="ui">Batch field sweep</span> is chosen.</li>
+    <li>Press <span class="ui">Run</span>. Progress counts the files as they are done.</li>
+  </ol>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/batch-results.png" alt="Batch results with the sensitivity tornado" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A sensitivity batch's results.</b></figcaption>
+    <ol class="keys">
+      <li><span class="ui">Metric</span>: which result to chart: peak |B|, a reach, a seabed width and others.</li>
+      <li>The tornado: each parameter at its low (grey) and high (blue) value, against the base line. The longest bar matters most.</li>
+      <li>Elasticity: the % change in the result per % change in the parameter. Near 1 or −1 the result follows the parameter closely; near 0 it hardly cares.</li>
+    </ol>
+  </figure>
+  <p>An <i>Every combination</i> batch shows the peak field against each parameter instead. Under the charts, every run of the batch can be opened with its own plots.</p>
+
+  <h3>The batch explorer</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/batch-explorer.png" alt="The batch explorer" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Click the batch itself</b> to explore its files.</figcaption>
+    <ol class="keys">
+      <li>Filters: narrow by any swept parameter with the sliders.</li>
+      <li>Tick files to select them.</li>
+      <li><span class="ui">Grid</span> shows a heatmap when two parameters vary: click a cell to open that file, right-click to select it.</li>
+      <li><span class="ui">Run selected</span> runs just the ticked files.</li>
+      <li><span class="ui">Batch configuration</span> lists what was varied and what was fixed.</li>
+    </ol>
+  </figure>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Outputs ════════════════════ -->
+<section class="chapter" id="outputs">
+  <h2><span class="num">15</span>Analyse, export and report</h2>
+  <p>Everything you see can be taken further in the app, or taken out of it.</p>
+  <div class="note">
+    <b>Most of this chapter needs Advanced.</b>
+    Basic keeps <span class="ui">Export</span> as an image or data. Analyse, values at points, figures, map figures, reports and comparing runs are in Advanced. Switch with <span class="ui">Basic</span> | <span class="ui">Advanced</span> in the top bar.
+  </div>
+
+  <h3>Analyse</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/analyse-menu.png" alt="The Analyse menu on a map" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Analyse,</b> on any plot card in Advanced.</figcaption>
+    <ol class="keys">
+      <li>The Analyse button (an icon on narrow cards).</li>
+      <li><span class="ui">Slice along a line</span>: a profile along a horizontal or vertical line, a ray from the centre, or a circle round it.</li>
+      <li><span class="ui">Threshold</span>: shade where the value is above (or below) a level, and how much of the area that is.</li>
+      <li><span class="ui">Compare with another run</span>: overlay lines, or map the difference between two runs on the same window.</li>
+      <li><span class="ui">Values at points</span>: the exact value at points you type or paste.</li>
+    </ol>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/analyse-slice.png" alt="The slice dialog" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Slicing a map.</b> The source plot is on the left with the slice drawn on it in lime (click to move it); the result on the right is exactly what will be added. Set the slice in the column on the right and press <span class="ui">Add to derived views</span>.</figcaption>
+  </figure>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/analyse-threshold.png" alt="The threshold dialog" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>A threshold.</b> The level starts where a quarter of the map passes. The share and area are by area on the map, not by number of points. ICNIRP reference levels are offered as presets.</figcaption>
+  </figure>
+  <p>What you add appears under <b>Derived views</b> at the bottom of the Plots tab, grouped by the plot it came from, and is saved with the run. Use the pencil on a view to change it, or the bin to remove it.</p>
+
+  <h3>Values at points</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/values-at-points.png" alt="Values at points dialog" width="1024" height="600" loading="lazy"></button>
+    <figcaption><b>Values at points.</b> Paste x, y pairs, one per line, and press <span class="ui">Evaluate</span>. The model is evaluated exactly at each point (not read off the map), and the table saves as CSV.</figcaption>
+  </figure>
+
+  <h3>Export</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/export-menu.png" alt="The Export menu" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Export,</b> on any plot card.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Image (PNG)</span>: the plot as you see it, with its title, at twice screen resolution.</li>
+      <li><span class="ui">Data (CSV)</span>: the plotted values, in your units.</li>
+      <li><span class="ui">Figure for a report or paper</span>: the figure editor.</li>
+    </ol>
+  </figure>
+
+  <h3>Figures for reports and papers</h3>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/figure-editor.png" alt="The figure editor" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The figure editor.</b> A live preview on the left, the settings on the right.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Size</span>: journal column widths (89, 140 or 183 mm) or a slide, height, and 150, 300 or 600 dpi.</li>
+      <li><span class="ui">Look</span>: white or dark page, font, text size, line width. Below: title and axis text, axis limits, colours and lines.</li>
+      <li><span class="ui">Copy image</span> puts it on the clipboard.</li>
+      <li><span class="ui">Save PNG</span> saves it with the resolution recorded in the file, so it imports at the right size.</li>
+    </ol>
+  </figure>
+  <p>The figure starts from what the card shows: a zoomed view becomes the axis limits, and your colour settings carry over. <span class="ui">Model</span> at the bottom recomputes the plot with other inputs (a different current, say) for the figure only; the run is not changed.</p>
+  <p>A figure of a line plot keeps the plot's level lines, such as 1 µT and 10 µT, dashed and labelled with their values. Under <span class="ui">Line</span>, <span class="ui">Level lines</span> switches them off and <span class="ui">Levels</span> takes your own values, separated by commas. The grid is drawn behind the curve.</p>
+  <p>The colour scale panel of every map offers the same colour maps as the figure editor, among them <span class="ui">Rainbow (Turbo)</span> and the two-sided <span class="ui">Red–yellow–blue</span>.</p>
+
+  <h3 id="map-figures">Map figures</h3>
+  <p>A map of where the work is, ready for a report or a paper: a DC cable's location, a route or a study area. In Advanced mode, <span class="ui">Map figure…</span> sits in the <span class="ui">Location</span> section of a DC cable, the <span class="ui">Area</span> or <span class="ui">Route</span> section of a WMM grid or line, the <span class="ui">Seabed</span> section of a bathymetry area, and the header of a route run's map.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/map-figure.png" alt="The Map figure of North Sea route dialog with the built-in seabed map" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>Map figure of a route,</b> opened from the North Sea route file. The preview on the left follows every setting.</figcaption>
+    <ol class="keys">
+      <li><span class="ui">Source</span>: the <span class="ui">Built-in seabed map</span> (NOAA ETOPO 2022, in the public domain) needs no key and works offline. The <span class="ui">Online basemap</span> uses Maptiler and is offered once a map key is set and the computer is online.</li>
+      <li><span class="ui">Extent</span>: fitted round the subject with a margin you choose (a box round a cable's location), or four bounds typed in degrees.</li>
+      <li><span class="ui">Map</span> (built-in): the detail of the grid, <span class="ui">Relief</span> or <span class="ui">Plain</span> sea and land, and labelled depth contours at round depths.</li>
+      <li><span class="ui">What to draw</span>: the route with its start and end (named as you like) and numbered waypoints, the area's outline, the cable's marker with its heading, and the title.</li>
+      <li><span class="ui">Open in the figure editor</span> (built-in map) takes the map on to the figure editor.</li>
+    </ol>
+  </figure>
+  <p>With the built-in map, <span class="ui">Open in the figure editor</span> takes the map to the figure editor above for its size, resolution and fonts. A map figure there also has a <span class="ui">Map</span> section: a scale bar measured at the map's middle latitude, a north arrow, a graticule, and ticks labelled 54°N and 4°E. The coastline is drawn at 0 m and the subtitle names the data, as a citation should.</p>
+  <figure class="shot">
+    <button class="frame" type="button"><img src="img/map-figure-editor.png" alt="The figure editor with a map of the North Sea route on a white page" width="1440" height="900" loading="lazy"></button>
+    <figcaption><b>The map in the figure editor:</b> a white page with the route and its start and end, degree labels on the axes, a scale bar, a north arrow and the elevation colour bar. Set the size, resolution and fonts on the right, then <span class="ui">Save PNG</span> or <span class="ui">Copy image</span>.</figcaption>
+  </figure>
+  <p>With the online basemap, choose the basemap, the printed width and the resolution, and <span class="ui">Save PNG</span>. The image is drawn at its full size (at most 4096 pixels on the long side) with a scale bar, a north arrow and the line "© MapTiler © OpenStreetMap contributors". Online maps must keep that attribution line when published.</p>
+
+  <h3 id="report">Reports</h3>
+  <figure class="shot small">
+    <button class="frame" type="button"><img src="img/report.png" alt="The report dialog" width="664" height="293" loading="lazy"></button>
+    <figcaption><b>Report</b> (above the plots) writes the whole run up as one document, on light A4 pages: the inputs and options, the method and its assumptions, every result table, every plot as a figure, the provenance record and how to cite the software. Choose whether to include your derived views and the figure resolution, then <span class="ui">Download HTML</span> or <span class="ui">Print or save as PDF</span>.</figcaption>
+  </figure>
+
+  <h3>Comparing runs</h3>
+  <p><span class="ui">Compare runs</span> at the top of any run (in Advanced) puts two or more runs side by side: their inputs with the differences marked, their results, and their plots in pairs.</p>
+  <p class="back"><a href="#start">Back to the top</a></p>
+</section>
+
+<!-- ════════════════════ Data ════════════════════ -->
+<section class="chapter" id="data">
+  <h2><span class="num">16</span>Your data, backups and settings</h2>
+  <h3>Where your data are</h3>
+  <p>Every project lives in one database file in <code>%LOCALAPPDATA%\EMCalculator</code> on your computer. Your projects are never sent anywhere. <span class="ui">File</span>, <span class="ui">Open Data Folder</span> opens it.</p>
+  <h3>Backing up and restoring</h3>
+  <ul>
+    <li><span class="ui">File</span>, <span class="ui">Back up data</span> saves every project to one <code>.db</code> file. Keep it somewhere safe.</li>
+    <li><span class="ui">File</span>, <span class="ui">Restore from backup</span> replaces your data with a backup. The file is checked before anything is replaced.</li>
+    <li>To move one project, use <span class="ui">Export project</span> and <span class="ui">Import project</span> instead (see <a href="#projects">Projects</a>).</li>
+  </ul>
+  <h3 id="map-key">Adding a map key</h3>
+  <ol class="steps">
+    <li>Get a free key: <span class="ui">Help</span>, <span class="ui">Get a free Maptiler key</span> in the window's menu opens the Maptiler website. Sign up and copy your key.</li>
+    <li>In the app press the key button in the top bar, or the <span class="ui">Set map key</span> button on any map.</li>
+    <li>Paste the key and press <span class="ui">Save and reload</span>. The key is kept on this computer only.</li>
+  </ol>
+  <h3>Units</h3>
+  <p>Preferences (the sliders button at the top right) set the units for magnetic field, electric field and the Earth's field. They apply to plots, results, figures and exported files. Stored runs are not changed, so you can switch at any time.</p>
+  <h3 id="updates">Updates</h3>
+  <p>On Windows the installed app looks for a newer version shortly after it starts and once a day while it is open. It asks the public ElectroFISH downloads page on GitHub; no project data are sent. Nothing is downloaded until you choose to.</p>
+  <ol class="steps">
+    <li>When a newer version is out, a card appears in the bottom-right corner with its release notes. Press <span class="ui">Update now</span> to download it, <span class="ui">Later</span> to put the card away for now, or <span class="ui">Skip this version</span> if you do not want it (a newer version is still offered).</li>
+    <li>While it downloads you can keep working. The card shows the progress and the time left, and <span class="ui">Cancel</span> stops it. The arrow at the top of the card folds it into a small button.</li>
+    <li>When the download is complete, press <span class="ui">Restart and install</span>. The app first saves a backup copy of your projects in the <code>backups</code> folder inside your data folder (the newest three are kept), then closes, installs the new version and opens again. Your projects are kept.</li>
+  </ol>
+  <p>To look yourself, use <span class="ui">Help</span>, <span class="ui">Check for updates</span>, in the app's top bar or in the window's menu. After an update, <span class="ui">What's new</span> shows the changes once. It is also in both Help menus. The installer is not signed yet, so Windows may ask you to confirm the installation.</p>
+  <p>On a Mac the app does not update itself. Download the new disk image and drag ElectroFISH into Applications again, replacing the older copy. Your projects are kept.</p>
+</section>
+
+<!-- ════════════════════ Trouble ════════════════════ -->
+<section class="chapter" id="trouble">
+  <h2><span class="num">17</span>Troubleshooting and questions</h2>
+  <dl class="terms">
+    <dt>Run is greyed out</dt><dd>Something the analysis needs is missing. Rest the pointer on Run; it says what. A route profile needs a WMM line as its second input, an area map a WMM grid.</dd>
+    <dt>"Date outside the WMM window"</dt><dd>WMM2025 covers 1 January 2025 to 31 December 2029. Change the date in the file or the run's options.</dd>
+    <dt>A map asks for a map key</dt><dd>Add a free Maptiler key (<a href="#map-key">how</a>). Calculations do not need it.</dd>
+    <dt>A map stays blank with a key set</dt><dd>The key may be wrong, or the computer offline. The map says which.</dd>
+    <dt>No sea-surface results</dt><dd>With <i>Fixed depth</i>, give a water depth. Points on land have no sea surface.</dd>
+    <dt>An old run shows a notice about its maps</dt><dd>Runs from before version 2.4 used a square grid. Press <span class="ui">Re-run</span> for the current, finer mesh.</dd>
+    <dt>A level is "not reached"</dt><dd>The field stays above that level all the way to the radial limit. Raise <span class="ui">Radial profile r max</span>, or widen the window.</dd>
+    <dt>I deleted something</dt><dd>Press <span class="ui">Undo</span> at the bottom of the screen within a few seconds.</dd>
+    <dt>Something went wrong</dt><dd><span class="ui">Help</span>, <span class="ui">Copy diagnostics</span> copies the version and recent log to paste into an email. <span class="ui">Open backend log</span> shows the full log.</dd>
+  </dl>
+</section>
+
+<!-- ════════════════════ Terms ════════════════════ -->
+<section class="chapter" id="terms">
+  <h2><span class="num">18</span>Words used in the app</h2>
+  <p>The in-app glossary (<span class="ui">Help</span>, <span class="ui">Glossary</span>) has the full list. The ones you will meet first:</p>
+  <dl class="terms">
+    <dt>|B|</dt><dd>Magnetic flux density, in µT unless you choose otherwise.</dd>
+    <dt>|E|</dt><dd>Induced electric field, in V/m.</dd>
+    <dt>Lay length</dt><dd>The length of cable over which the cores make one full twist.</dd>
+    <dt>Envelope</dt><dd>The largest value at each distance over a whole lay length.</dd>
+    <dt>Mesh</dt><dd>The points the field is computed at: finest at the cable surface, coarser further out.</dd>
+    <dt>Declination</dt><dd>The angle between magnetic and true north.</dd>
+    <dt>Inclination</dt><dd>How steeply the Earth's field dips below the horizontal.</dd>
+    <dt>Direction change</dt><dd>The angle between the field with the cable and the Earth's field alone.</dd>
+    <dt>Compass deviation</dt><dd>The turn of the horizontal field, what a compass would show. Positive is towards east.</dd>
+    <dt>Scalar anomaly ΔF</dt><dd>The change in total field strength, what a total-field magnetometer measures.</dd>
+    <dt>Disturbed width</dt><dd>The width across the cable where the direction change exceeds the threshold (1°).</dd>
+    <dt>WMM</dt><dd>The World Magnetic Model, the standard model of the Earth's main field.</dd>
+    <dt>Derived view</dt><dd>A slice, threshold or comparison made from a run's plot, saved with the run.</dd>
+    <dt>Batch</dt><dd>A set of variations of one cable file, made and run together.</dd>
+  </dl>
+  <footer class="end">ElectroFISH, version 2.8. Electrical Power Engineering group, University of Southampton.</footer>
+</section>
+
+</div>
+</main>
+</div>
+
+<dialog class="viewer" aria-label="Picture at full size">
+  <button class="close" type="button">Close</button>
+  <img alt="">
+</dialog>
+
+<script>
+(() => {
+  /* Theme choice, kept for next time. */
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("em_manual_theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.querySelectorAll("[data-theme-set]").forEach((b) =>
+    b.addEventListener("click", () => {
+      root.dataset.theme = b.dataset.themeSet;
+      try { localStorage.setItem("em_manual_theme", b.dataset.themeSet); } catch (e) {}
+    }),
+  );
+
+  /* Contents: highlight the chapter in view; open and close on narrow screens. */
+  const links = [...document.querySelectorAll(".toc a[href^='#']")];
+  const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+  const chapters = [...document.querySelectorAll("section.chapter, header.cover")];
+  let ticking = false;
+  const mark = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.3;
+    let current = chapters[0];
+    for (const c of chapters) if (c.getBoundingClientRect().top <= line) current = c;
+    links.forEach((a) => a.classList.toggle("active", a === byId.get(current.id)));
+  };
+  window.addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(mark); }
+  }, { passive: true });
+  mark();
+
+  const toggle = document.querySelector(".toc-toggle");
+  toggle.addEventListener("click", () => {
+    const open = document.body.classList.toggle("toc-open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+  links.forEach((a) => a.addEventListener("click", () => {
+    document.body.classList.remove("toc-open");
+    toggle.setAttribute("aria-expanded", "false");
+  }));
+
+  /* Pictures open full size. */
+  const viewer = document.querySelector("dialog.viewer");
+  const big = viewer.querySelector("img");
+  document.querySelectorAll(".frame").forEach((f) =>
+    f.addEventListener("click", () => {
+      const img = f.querySelector("img");
+      big.src = img.src;
+      big.alt = img.alt;
+      viewer.showModal();
+    }),
+  );
+  viewer.addEventListener("click", (e) => { if (e.target !== viewer.querySelector(".close") && e.target !== big) viewer.close(); });
+  big.addEventListener("click", () => viewer.close());
+  viewer.querySelector(".close").addEventListener("click", () => viewer.close());
+
+  /* I want to…: the filter box narrows the list, and a link to a job opens it. */
+  const wantFilter = document.getElementById("want-filter");
+  const wantJobs = [...document.querySelectorAll("details.want")];
+  const wantItems = [...document.querySelectorAll(".want-index li[data-want]")];
+  const wantNone = document.querySelector(".want-none");
+  if (wantFilter) {
+    wantFilter.addEventListener("input", () => {
+      const terms = wantFilter.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const shown = new Set();
+      wantJobs.forEach((d) => {
+        const text = d.dataset.wantText || "";
+        const match = terms.every((t) => text.includes(t));
+        d.hidden = !match;
+        if (match) shown.add(d.dataset.want);
+      });
+      wantItems.forEach((li) => { li.hidden = !shown.has(li.dataset.want); });
+      document.querySelectorAll(".want-group").forEach((g) => {
+        g.hidden = !g.querySelector("li:not([hidden])");
+      });
+      if (wantNone) wantNone.hidden = shown.size > 0;
+    });
+  }
+  const openWant = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id.startsWith("want-") ? document.getElementById(id) : null;
+    if (target && target.tagName === "DETAILS") target.open = true;
+  };
+  window.addEventListener("hashchange", openWant);
+  openWant();
+})();
+</script>
+</body>
+</html>

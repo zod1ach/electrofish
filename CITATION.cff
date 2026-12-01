@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "ElectroFISH"
+abstract: >-
+  Desktop application for calculating and visualising the magnetic and electric
+  fields produced by high voltage submarine cables: three-core HVAC cables with
+  and without magnetic armour, HVDC bipole and monopole cables with the
+  geomagnetic field, World Magnetic Model lookups, and profiles along a cable
+  route with the seabed relief.
+type: software
+authors:
+  - given-names: "Joanna"
+    family-names: "Rzempoluch"
+    affiliation: "University of Southampton"
+  - given-names: "Sunny"
+    family-names: "Chaudhary"
+    affiliation: "University of Southampton"
+  - given-names: "George"
+    family-names: "Callender"
+    affiliation: "University of Southampton"
+  - given-names: "Kevin"
+    family-names: "Goddard"
+    affiliation: "University of Southampton"
+  - given-names: "Justin"
+    family-names: "Dix"
+    affiliation: "University of Southampton"
+  - given-names: "Paul"
+    family-names: "Lewin"
+    affiliation: "University of Southampton"
+version: "2.8.0"
+date-released: "2026-11-26"
+license: MIT
+repository-code: "https://github.com/zod1ach/electrofish"
+url: "https://github.com/zod1ach/em-calculator-downloads"
+keywords:
+  - "electromagnetic fields"
+  - "submarine power cables"
+  - "HVAC cable"
+  - "HVDC cable"
+  - "geomagnetic field"
+  - "World Magnetic Model"
+  - "marine ecology"

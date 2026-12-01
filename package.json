@@ -1,0 +1,107 @@
+{
+  "name": "em-calculator-desktop",
+  "version": "2.8.0",
+  "description": "EM Calculator: electromagnetic fields around subsea power cables, as a desktop app.",
+  "private": true,
+  "license": "MIT",
+  "main": "electron/main.js",
+  "author": {
+    "name": "University of Southampton — EPE Research Group"
+  },
+  "scripts": {
+    "build:frontend": "cd frontend && npx vite build",
+    "prebuild:backend": "node -e \"const fs=require('fs');const py='backend/.venv/Scripts/python.exe';if(!fs.existsSync(py)){console.error('build:backend needs backend/.venv with PyInstaller installed. See the README.');process.exit(1)}\"",
+    "build:backend": "cd backend && .venv\\Scripts\\python.exe -m PyInstaller em_calculator.spec --clean --noconfirm",
+    "build:installer": "electron-builder --win nsis --x64 --publish never",
+    "build:all": "npm run build:frontend && npm run build:backend && npm run build:installer",
+    "start:dev": "electron .",
+    "test:electron": "node --test \"electron/*.test.js\"",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "uk.ac.soton.epe.emcalculator",
+    "productName": "ElectroFISH",
+    "asar": true,
+    "afterPack": "tools/mac-adhoc-sign.cjs",
+    "directories": {
+      "output": "dist-electron",
+      "buildResources": "electron/resources"
+    },
+    "files": [
+      "electron/**/*",
+      "!electron/**/*.test.js",
+      "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "zod1ach",
+        "repo": "em-calculator-downloads",
+        "releaseType": "release"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "backend/dist/em-calculator-backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!**/*.log",
+          "!**/*.db",
+          "!**/*.db-wal",
+          "!**/*.db-shm",
+          "!**/.env*",
+          "!**/__pycache__/**",
+          "!**/*.pen",
+          "!**/.git/**",
+          "!**/node_modules/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ElectroFISH-Setup-${version}.${ext}",
+      "icon": "electron/resources/icon.ico"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg"
+        }
+      ],
+      "artifactName": "ElectroFISH-${version}-mac-${arch}.${ext}",
+      "icon": "electron/resources/icon.png",
+      "category": "public.app-category.education",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "ElectroFISH ${version}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "ElectroFISH",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "electron/resources/icon.ico",
+      "uninstallerIcon": "electron/resources/icon.ico"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "~6.3.9"
+  }
+}

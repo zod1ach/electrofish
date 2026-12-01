@@ -1,0 +1,7 @@
+# Only needed to build the world relief file the app ships
+# (backend/tools/build_relief.py reads NOAA's ETOPO 2022 netCDF, which is HDF5).
+# Not installed into the PyInstaller bundle and not needed to run the app.
+#
+#   cd backend
+#   .venv/Scripts/python.exe -m pip install -r requirements-data.txt
+h5py==3.12.1

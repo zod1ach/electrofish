@@ -1,0 +1,347 @@
+# Builds the Windows installer from this repository.
+#
+# Runs for a version tag (v2.6.0, ...) and on demand from the Actions tab.
+# The installer is kept as a workflow artifact, and for a tag it is also
+# attached to a draft release of that tag (a release that already has an
+# installer is left alone).
+#
+# The installed app updates itself from the public downloads repository
+# (zod1ach/em-calculator-downloads). For a tag, and only when the
+# DOWNLOADS_REPO_TOKEN secret is set, the last step creates a draft release
+# there with the installer, its blockmap and latest.yml, with the notes from
+# CHANGELOG.md.
+#
+# The world relief file the app ships (bathymetry) is not in the repository.
+# It is built here from NOAA's ETOPO 2022 grid, which is checked against a
+# pinned SHA-256, and cached between runs. The conversion is deterministic,
+# so the result is compared with the file the releases were built with.
+
+name: Windows installer
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  ETOPO_URL: https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc
+  ETOPO_SHA256: 74bbc5c23e85188d93f0beba8116babf69e1a8f160e8dc9f053bf8df01b197b6
+  RELIEF_SHA256: d0a4f34ee3745c2e1d50b821b77916555e6bb6b3f38712669d8c2cf4f85d69d3
+  RELIEF_FILE: backend/data/relief/etopo2022_60s.emr
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  installer:
+    name: Build the installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building ElectroFISH $version"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+          if ! node tools/release-notes.mjs "$version" > /dev/null; then
+            echo "::warning::CHANGELOG.md has no section for $version; the downloads release would fail"
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-data.txt
+
+      # The build scripts call backend/.venv's own interpreter.
+      - name: Backend environment
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/Scripts/python.exe -m pip install --upgrade pip
+          backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt pyinstaller==6.22.3
+
+      - name: Restore the relief file
+        id: relief-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.RELIEF_FILE }}
+          key: relief-${{ env.ETOPO_SHA256 }}-${{ hashFiles('backend/tools/build_relief.py', 'backend/calculations/relief.py') }}
+
+      - name: Build the relief file from ETOPO 2022
+        if: steps.relief-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/etopo"
+          src="$RUNNER_TEMP/etopo/ETOPO_2022_v1_60s_N90W180_surface.nc"
+          # The server sometimes closes a long transfer early: carry on from
+          # where it stopped until the whole file has arrived.
+          for attempt in $(seq 1 12); do
+            if curl -fL -C - --retry 5 --retry-delay 10 --retry-all-errors -o "$src" "$ETOPO_URL"; then
+              break
+            fi
+            echo "Download interrupted (attempt $attempt); resuming."
+            sleep 15
+          done
+          echo "$ETOPO_SHA256  $src" | sha256sum -c -
+          backend/.venv/Scripts/python.exe -m pip install -r backend/requirements-data.txt
+          cd backend
+          .venv/Scripts/python.exe tools/build_relief.py "$src"
+
+      - name: Check the relief file
+        run: |
+          test -s "$RELIEF_FILE"
+          got=$(sha256sum "$RELIEF_FILE" | cut -d' ' -f1)
+          echo "relief: $(stat -c %s "$RELIEF_FILE") bytes, sha256 $got"
+          if [[ "$got" != "$RELIEF_SHA256" ]]; then
+            echo "::warning::The relief file differs from the one the releases were built with ($RELIEF_SHA256)"
+          fi
+
+      - name: Install Node dependencies
+        run: |
+          npm ci
+          npm ci --prefix frontend
+
+      - name: Build the frontend
+        run: npm run build:frontend
+
+      - name: Build the backend bundle
+        run: npm run build:backend
+
+      - name: Check the backend bundle
+        run: |
+          b=backend/dist/em-calculator-backend/_internal
+          js=$(ls "$b/frontend_dist/assets" | grep -c '\.js$' || true)
+          echo "JavaScript files: $js"
+          test "$js" -gt 0
+          test -f "$b/frontend_dist/manual/index.html"
+          test -s "$b/relief/etopo2022_60s.emr"
+          grep -q "\"${{ steps.version.outputs.version }}\"" backend/_version.py
+
+      - name: Build the installer
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Check the installer
+        id: installer
+        run: |
+          exe="dist-electron/ElectroFISH-Setup-${{ steps.version.outputs.version }}.exe"
+          test -s "$exe"
+          list=$(node_modules/7zip-bin/win/x64/7za.exe l "$exe")
+          for part in 'frontend_dist.assets.*\.js' 'frontend_dist.manual.index\.html' 'etopo2022_60s\.emr' 'resources.app-update\.yml'; do
+            echo "$list" | grep -qE "$part" || { echo "::error::Installer is missing $part"; exit 1; }
+          done
+          (cd dist-electron && sha256sum "$(basename "$exe")" > "$(basename "$exe").sha256")
+          cat "$exe.sha256"
+          echo "exe=$exe" >> "$GITHUB_OUTPUT"
+
+      # What the updater needs: latest.yml naming this version and installer,
+      # the blockmap (for differential downloads), app-update.yml pointing at
+      # the downloads repository, and electron-updater and the preload in the app.
+      - name: Check the update files
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          name="ElectroFISH-Setup-$v.exe"
+          yml=dist-electron/latest.yml
+          test -s "$yml" || { echo "::error::dist-electron/latest.yml was not written"; exit 1; }
+          cat "$yml"
+          grep -qx "version: $v" "$yml" || { echo "::error::latest.yml does not name version $v"; exit 1; }
+          grep -qx "path: $name" "$yml" || { echo "::error::latest.yml does not name $name"; exit 1; }
+          test -s "dist-electron/$name.blockmap" || { echo "::error::$name.blockmap was not written"; exit 1; }
+          cfg=dist-electron/win-unpacked/resources/app-update.yml
+          test -s "$cfg" || { echo "::error::app-update.yml is missing from the app"; exit 1; }
+          cat "$cfg"
+          grep -q "owner: zod1ach" "$cfg" && grep -q "repo: em-calculator-downloads" "$cfg" \
+            || { echo "::error::app-update.yml does not point at zod1ach/em-calculator-downloads"; exit 1; }
+          node tools/check-asar.cjs dist-electron/win-unpacked/resources/app.asar \
+            electron/main.js electron/preload.js electron/updates.js node_modules/electron-updater/package.json
+
+      # The installer over the last released version, as an update installs
+      # it. A project made with the released version must still be there, the
+      # app must run under its current name, and the window's own storage
+      # must stay in the folder it has always used.
+      - name: Try an upgrade from the released version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $new = Resolve-Path "${{ steps.installer.outputs.exe }}"
+          New-Item -ItemType Directory -Force prev | Out-Null
+          gh release download --repo zod1ach/em-calculator-downloads --pattern "*Setup*.exe" --dir prev
+          $old = Get-ChildItem prev -Filter *.exe | Select-Object -First 1
+          if (-not $old) { throw "The released installer could not be downloaded." }
+          Write-Host "Released installer: $($old.Name)"
+
+          function Find-App {
+            Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 -Filter *.exe -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -in @("EM Calculator.exe", "ElectroFISH.exe") }
+          }
+          function Stop-App {
+            foreach ($name in @("EM Calculator", "ElectroFISH", "em-calculator-backend")) {
+              Get-Process -Name $name -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            }
+            Start-Sleep -Seconds 4
+          }
+          function Start-AppAndWait($exe) {
+            Start-Process -FilePath $exe
+            foreach ($i in 1..90) {
+              foreach ($port in 8000, 8001, 8002) {
+                try {
+                  $health = Invoke-RestMethod "http://127.0.0.1:$port/api/health" -TimeoutSec 2
+                  Write-Host "Backend on port ${port}: version $($health.version)"
+                  return $port
+                } catch { }
+              }
+              Start-Sleep -Seconds 1
+            }
+            throw "The app's backend did not answer."
+          }
+          function Show-Shortcuts {
+            $places = @("$env:APPDATA\Microsoft\Windows\Start Menu\Programs", [Environment]::GetFolderPath("Desktop"))
+            Get-ChildItem $places -Recurse -Filter *.lnk -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -match "EM Calculator|ElectroFISH" }
+          }
+
+          Write-Host "::group::Install the released version and make a project"
+          Start-Process -FilePath $old.FullName -ArgumentList "/S" -Wait
+          $app = Find-App | Select-Object -First 1
+          if (-not $app) { throw "The released version did not install." }
+          Write-Host "Installed: $($app.FullName)"
+          $port = Start-AppAndWait $app.FullName
+          $body = @{ name = "Kept across the update"; description = "" } | ConvertTo-Json
+          Invoke-RestMethod "http://127.0.0.1:$port/api/local-projects/" -Method Post -Body $body -ContentType "application/json" | Out-Null
+          Stop-App
+          Show-Shortcuts | ForEach-Object { Write-Host "Shortcut before: $($_.FullName)" }
+          Write-Host "::endgroup::"
+
+          Write-Host "::group::Install this build over it"
+          Start-Process -FilePath $new -ArgumentList "--updated", "/S" -Wait
+          Start-Sleep -Seconds 5
+          Stop-App
+          $apps = @(Find-App)
+          $apps | ForEach-Object { Write-Host "Program: $($_.FullName)" }
+          $shortcuts = @(Show-Shortcuts)
+          $shortcuts | ForEach-Object { Write-Host "Shortcut after: $($_.FullName)" }
+          Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | ForEach-Object {
+            $p = Get-ItemProperty $_.PSPath
+            if ($p.DisplayName -match "EM Calculator|ElectroFISH") { Write-Host "Installed programs list: $($p.DisplayName) $($p.DisplayVersion)" }
+          }
+          Write-Host "::endgroup::"
+
+          $current = $apps | Where-Object { $_.Name -eq "ElectroFISH.exe" } | Select-Object -First 1
+          if (-not $current) { throw "ElectroFISH.exe is not installed after the update." }
+          if ($apps | Where-Object { $_.Name -eq "EM Calculator.exe" }) { throw "The old program file was left behind." }
+          if ($shortcuts | Where-Object { $_.Name -match "EM Calculator" }) { throw "An old shortcut was left behind." }
+          if (-not ($shortcuts | Where-Object { $_.Name -match "ElectroFISH" })) { throw "There is no ElectroFISH shortcut." }
+
+          $port = Start-AppAndWait $current.FullName
+          $projects = Invoke-RestMethod "http://127.0.0.1:$port/api/local-projects/"
+          $names = @($projects.projects | ForEach-Object { $_.name }) + @($projects | ForEach-Object { $_.name })
+          Write-Host "Projects after the update: $($names -join ', ')"
+          Stop-App
+          if ($names -notcontains "Kept across the update") { throw "The project made before the update is gone." }
+          if (Test-Path "$env:APPDATA\ElectroFISH") { throw "The window's storage moved to a new folder." }
+          if (-not (Test-Path "$env:APPDATA\EM Calculator")) { throw "The window's storage folder is missing." }
+          Write-Host "The update keeps the projects and the settings, under the new name."
+
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ElectroFISH-Setup-${{ steps.version.outputs.version }}
+          path: |
+            ${{ steps.installer.outputs.exe }}
+            ${{ steps.installer.outputs.exe }}.sha256
+            ${{ steps.installer.outputs.exe }}.blockmap
+            dist-electron/latest.yml
+          retention-days: 30
+          compression-level: 0
+
+      - name: Attach to a draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exe="${{ steps.installer.outputs.exe }}"
+          name=$(basename "$exe")
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --title "ElectroFISH ${{ steps.version.outputs.version }}" \
+              --notes "Built by GitHub Actions from $GITHUB_SHA." "$exe" "$exe.sha256"
+          elif gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qx "$name"; then
+            echo "The release already has $name; it is left as it is. The CI build is in the workflow artifact."
+          else
+            gh release upload "$GITHUB_REF_NAME" "$exe" "$exe.sha256"
+          fi
+
+      # ── Publishing to the downloads repository ─────────────────────────────
+      #
+      # The app checks zod1ach/em-calculator-downloads (public, downloads only)
+      # for updates. The release made here is a DRAFT on purpose:
+      # electron-updater ignores drafts, so no installed app sees it until the
+      # release is reviewed and published by hand on GitHub.
+      #
+      # Runs for a tag only, and only when the DOWNLOADS_REPO_TOKEN secret is
+      # set (a fine-grained token with Contents: read and write on the
+      # downloads repository and nothing else). The secret is read only in
+      # these two steps.
+      - name: Is the downloads token set
+        id: downloads
+        if: github.ref_type == 'tag'
+        env:
+          DOWNLOADS_REPO_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
+        run: |
+          if [[ -n "$DOWNLOADS_REPO_TOKEN" ]]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "DOWNLOADS_REPO_TOKEN is not set; nothing is published to the downloads repository."
+          fi
+
+      - name: Publish to the downloads repository
+        if: github.ref_type == 'tag' && steps.downloads.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
+          DOWNLOADS_REPO: zod1ach/em-calculator-downloads
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          exe="${{ steps.installer.outputs.exe }}"
+          notes="$RUNNER_TEMP/release-notes.md"
+          if ! node tools/release-notes.mjs "$v" > "$notes"; then
+            echo "::error::CHANGELOG.md has no section for $v. Add one, then run this workflow again for the tag."
+            exit 1
+          fi
+          echo "Release notes:"; cat "$notes"
+          if gh release view "v$v" --repo "$DOWNLOADS_REPO" > /dev/null 2>&1; then
+            echo "::error::$DOWNLOADS_REPO already has a release v$v; it is left as it is. Delete it first to publish this build."
+            exit 1
+          fi
+          gh release create "v$v" --repo "$DOWNLOADS_REPO" --draft \
+            --title "ElectroFISH $v" --notes-file "$notes" \
+            "$exe" "$exe.blockmap" "$exe.sha256" dist-electron/latest.yml
+          echo "Draft release v$v created in $DOWNLOADS_REPO. Review it and press Publish on GitHub to offer it to installed apps."

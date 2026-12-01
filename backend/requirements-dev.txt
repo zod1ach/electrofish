@@ -1,0 +1,19 @@
+# Development-only dependencies for the ElectroFISH backend test suite.
+# NOT installed into the PyInstaller bundle (see em_calculator.spec) and not
+# needed to run the app — install alongside requirements.txt for testing:
+#
+#   cd backend
+#   .venv/Scripts/python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+#   .venv/Scripts/python.exe -m pytest
+#   .venv/Scripts/python.exe -m ruff check .
+#
+-r requirements.txt
+
+pytest==8.3.4
+# Needed by fastapi.testclient.TestClient (starlette imports httpx). Not pulled
+# in by fastapi==0.115.0 itself, which only requires starlette + pydantic.
+httpx==0.28.1
+
+# Linter. Configured by backend/ruff.toml (E, F, I, UP, B; line length 100).
+# CI runs `ruff check .` from backend/ on every push.
+ruff==0.14.0

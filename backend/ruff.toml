@@ -1,0 +1,69 @@
+# Ruff configuration for the ElectroFISH backend.
+#
+# A plain `ruff.toml` rather than a `pyproject.toml` on purpose: this directory is not a installable package —
+# it is a FastAPI app run by uvicorn and frozen by PyInstaller — and adding a
+# `pyproject.toml` would change what pip and pytest consider the project root.
+#
+# Run from `backend/`:
+#     .venv/Scripts/python.exe -m ruff check .
+#     .venv/Scripts/python.exe -m ruff check . --fix
+#     .venv/Scripts/python.exe -m ruff format --check .   # not enforced in CI
+
+line-length = 100
+target-version = "py312"
+
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "__pycache__",
+    # PyInstaller writes a generated spec-adjacent tree here.
+    "em_calculator.spec",
+]
+
+[lint]
+# E  pycodestyle errors        F  pyflakes (undefined/unused names)
+# I  isort (import order)      UP pyupgrade (modern syntax for the pinned 3.12)
+# B  flake8-bugbear (mutable defaults, loop-variable capture, bare asserts)
+select = ["E", "F", "I", "UP", "B"]
+
+ignore = [
+    # `E501` line-too-long is left to the formatter's judgement: several
+    # docstrings in `calculations/` quote MATLAB source lines verbatim and
+    # rewrapping them would break the correspondence with the port.
+    "E501",
+    # FastAPI's dependency-injection idiom is `def f(x = Depends(...))` and
+    # `file: UploadFile = File(...)`, which B008 reads as a function call in a
+    # default argument. That is the framework's documented spelling.
+    "B008",
+]
+
+[lint.per-file-ignores]
+# The physics ports use single-letter names lifted straight from the MATLAB
+# and the papers (B, E, r, k).
+"calculations/*.py" = ["E741"]
+# Same reason (I for a current, as in the MATLAB): the HVAC/DC builders that
+# loop over profile currents, and the line-by-line MATLAB_Updated reference
+# plus its parity test, whose whole point is to read like the .m files.
+"api/hvac_common.py" = ["E741"]
+"api/dc_bipole.py" = ["E741"]
+"tests/matlab_updated_ref.py" = ["E741"]
+"tests/test_matlab_updated_parity.py" = ["E741"]
+# `calculations/__init__.py` is the package's public re-export surface: the
+# star imports are what let `from calculations import ...` mirror the MATLAB
+# function names one for one.
+"calculations/__init__.py" = ["F403", "E741"]
+# `api/project_files.py` imports `batch_init` and `runs_init` part-way down the
+# module *after* its own `init_project_files_table()` has run. That ordering is
+# the import-time schema-creation chain and must not be sorted.
+"api/project_files.py" = ["E402"]
+# The test packages set `EM_DATA_DIR` before anything imports the app, and
+# `test_physics_golden.py` opens a second, clearly headed import block for the
+# contract tests.
+"tests/__init__.py" = ["E402"]
+"tests/conftest.py" = ["E402"]
+"tests/test_physics_golden.py" = ["E402"]
+"tests/regen_fixtures.py" = ["E402"]
+
+[lint.isort]
+known-first-party = ["api", "calculations"]

@@ -1,0 +1,11 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+numpy==1.26.4
+scipy==1.13.1
+# WMM2025 coefficients. Pinned to 1.x: 0.4.0 was pulled from PyPI.
+pygeomag==1.1.0
+# Required by POST /api/local-projects/restore, which takes the uploaded
+# database as multipart/form-data (FastAPI refuses to start a route with
+# UploadFile without it).
+python-multipart==0.0.9
+pydantic==2.7.0

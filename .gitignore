@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+*.tsbuildinfo
+coverage/
+
+# Build output
+frontend/dist/
+backend/build/
+backend/dist/
+dist-electron/
+# Written by em_calculator.spec at build time (carries the app version)
+backend/_version.py
+
+# Local environment. frontend/.env.example and frontend/.env.production are
+# committed; neither holds a real key.
+.env
+.env.local
+.env.*.local
+
+# Local data and logs
+backend/local_projects.db*
+backend/electrofish.db
+# The world relief file is built by backend/tools/build_relief.py (see the README)
+backend/data/relief/*.emr
+*.log
+# Project exports
+*.emproj.json
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
