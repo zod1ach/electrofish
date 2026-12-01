@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24720282.svg)](https://doi.org/10.5281/zenodo.24720282)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE.md)
 [![Release](https://img.shields.io/github/v/release/zod1ach/electrofish?label=release)](https://github.com/zod1ach/electrofish/releases/latest)
-[![Tests](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml/badge.svg)](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml)
+[![Tests](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/zod1ach/electrofish/releases/latest)
 [![Download](https://img.shields.io/badge/download-installers-brightgreen.svg)](https://github.com/zod1ach/electrofish/releases/latest)
 
