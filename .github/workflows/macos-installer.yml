@@ -4,9 +4,7 @@
 # once for Apple silicon and once for Intel. Each disk image is kept as a
 # workflow artifact, with a screenshot of the packaged app after it has
 # started and the backend's log. For a tag the disk images are also added to
-# the draft release of that tag, and, when the DOWNLOADS_REPO_TOKEN secret is
-# set, to the draft release the Windows installer workflow makes in the
-# downloads repository.
+# the draft release of that tag, which the Windows installer workflow makes.
 #
 # The app is not signed with an Apple developer certificate (it carries an
 # ad-hoc signature only), so macOS asks the user to allow it on first launch,
@@ -289,35 +287,3 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "$file"
             fi
           done
-
-      - name: Is the downloads token set
-        id: downloads
-        env:
-          DOWNLOADS_REPO_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
-        run: |
-          if [[ -n "$DOWNLOADS_REPO_TOKEN" ]]; then
-            echo "ready=yes" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=no" >> "$GITHUB_OUTPUT"
-            echo "DOWNLOADS_REPO_TOKEN is not set; nothing is added to the downloads repository."
-          fi
-
-      # Only a draft is added to: a release that has been published is left
-      # as it is, and the disk images stay in the workflow artifacts.
-      - name: Add to the downloads repository
-        if: steps.downloads.outputs.ready == 'yes'
-        env:
-          GH_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
-          GH_REPO: zod1ach/em-calculator-downloads
-        run: |
-          draft=
-          for i in $(seq 1 40); do
-            if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq '.isDraft' 2> /dev/null); then break; fi
-            echo "No release for $GITHUB_REF_NAME in $GH_REPO yet; waiting."
-            sleep 30
-          done
-          if [[ "$draft" != "true" ]]; then
-            echo "::warning::$GH_REPO has no draft release $GITHUB_REF_NAME; add the disk images by hand."
-            exit 0
-          fi
-          gh release upload "$GITHUB_REF_NAME" images/*.dmg images/*.dmg.sha256

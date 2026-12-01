@@ -12,7 +12,7 @@ const u = require("./updates");
 test("the module loads without Electron", () => {
   assert.equal(typeof u.createUpdates, "function");
   assert.equal(u.DOWNLOADS_OWNER, "zod1ach");
-  assert.equal(u.DOWNLOADS_REPO, "em-calculator-downloads");
+  assert.equal(u.DOWNLOADS_REPO, "electrofish");
 });
 
 test("sanitiser keeps the allowed tags and drops attributes", () => {

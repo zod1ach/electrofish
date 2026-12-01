@@ -1,5 +1,5 @@
 /**
- * Built-in updates: checks the public downloads repository for a newer
+ * Built-in updates: checks the repository's published releases for a newer
  * release, tells the window about it, and downloads and installs it only when
  * the user asks.
  *
@@ -19,7 +19,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DOWNLOADS_OWNER = "zod1ach";
-const DOWNLOADS_REPO = "em-calculator-downloads";
+const DOWNLOADS_REPO = "electrofish";
 const DOWNLOADS_URL = `https://github.com/${DOWNLOADS_OWNER}/${DOWNLOADS_REPO}/releases`;
 
 const STATE_FILE = "update-state.json";
@@ -377,7 +377,7 @@ function describeError(err) {
     return "The downloads site could not be reached. Check the internet connection and try again.";
   }
   if (/\b404\b|No published versions|Unable to find latest version|latest\.yml/i.test(text)) {
-    return "No release is published yet in the downloads repository.";
+    return "No release is published yet.";
   }
   if (/\b403\b|rate limit/i.test(text)) {
     return "GitHub refused the request for now (rate limit). Try again later.";
@@ -706,7 +706,7 @@ ElectroFISH will restart. The installer can also be downloaded from ${DOWNLOADS_
     return { ok: true };
   }
 
-  /** The current version's release notes, from the cache or the downloads repository. */
+  /** The current version's release notes, from the cache or the release on GitHub. */
   async function notesForCurrentVersion() {
     if (saved.notes[currentVersion]) return saved.notes[currentVersion];
     try {

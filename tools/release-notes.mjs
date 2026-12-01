@@ -7,7 +7,7 @@
  *
  * Exits with 1 and a message on stderr when the version has no section, or
  * the section is empty. The installer workflow uses it for the notes of the
- * release in the downloads repository.
+ * release.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

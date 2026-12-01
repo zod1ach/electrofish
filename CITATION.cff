@@ -32,7 +32,7 @@ date-released: "2026-11-26"
 license: MIT
 doi: "10.5281/zenodo.24720282"
 repository-code: "https://github.com/zod1ach/electrofish"
-url: "https://github.com/zod1ach/em-calculator-downloads"
+url: "https://github.com/zod1ach/electrofish/releases/latest"
 keywords:
   - "electromagnetic fields"
   - "submarine power cables"

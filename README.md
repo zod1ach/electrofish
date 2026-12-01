@@ -4,8 +4,8 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE.md)
 [![Release](https://img.shields.io/github/v/release/zod1ach/electrofish?label=release)](https://github.com/zod1ach/electrofish/releases/latest)
 [![Tests](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml/badge.svg)](https://github.com/zod1ach/electrofish/actions/workflows/ci.yml)
-[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/zod1ach/em-calculator-downloads/releases/latest)
-[![Download](https://img.shields.io/badge/download-installers-brightgreen.svg)](https://github.com/zod1ach/em-calculator-downloads/releases/latest)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS-lightgrey.svg)](https://github.com/zod1ach/electrofish/releases/latest)
+[![Download](https://img.shields.io/badge/download-installers-brightgreen.svg)](https://github.com/zod1ach/electrofish/releases/latest)
 
 ElectroFISH (ELECTROmagnetic Field Investigation of Submarine High voltage
 cables) computes the magnetic and electric fields around subsea power cables.
@@ -199,11 +199,24 @@ There are two ways, and they give the same installer.
 
 **Download it.** Each version's installer, `ElectroFISH-Setup-<version>.exe`,
 is attached to its release on the
-[Releases](https://github.com/zod1ach/em-calculator-downloads/releases) page of
-the downloads repository. Run it; it
+[Releases](https://github.com/zod1ach/electrofish/releases) page. Run it; it
 installs for the current user, so administrator rights are not needed. The
 installer is not code-signed yet, so Windows SmartScreen may ask you to confirm
 (More info, Run anyway). The release notes give its SHA-256 checksum.
+
+**Or install with one line.** Each command finds the latest release, downloads
+the installer, checks it against the published SHA-256 and installs it. On
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/zod1ach/electrofish/main/install.ps1 | iex
+```
+
+On a Mac, in Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/zod1ach/electrofish/main/install.sh | sh
+```
 
 **Build it with GitHub Actions.** The
 [Windows installer](.github/workflows/windows-installer.yml) workflow builds it
@@ -254,8 +267,8 @@ and does not update itself: each new version is a new download.
 From version 2.7.0 the app installed on Windows can update itself; earlier
 versions, and the macOS app, are updated by installing the new version by hand.
 
-- **Where it looks.** The app checks the public, downloads-only repository
-  [zod1ach/em-calculator-downloads](https://github.com/zod1ach/em-calculator-downloads/releases)
+- **Where it looks.** The app checks this repository's
+  [published releases](https://github.com/zod1ach/electrofish/releases)
   about 15 seconds after it starts and once a day while it runs (Help, Check
   for updates does it at once). No token is built into the app, and no project
   data are sent.
@@ -278,11 +291,9 @@ How a release reaches users:
 2. Push the tag `v<version>`. The Windows installer workflow builds the
    installer, `latest.yml` and the `.blockmap`, and the macOS installer
    workflow builds the two disk images.
-3. When the repository secret `DOWNLOADS_REPO_TOKEN` is set, the workflow
-   creates a **draft** release `v<version>` in the downloads repository with
-   those files, and the macOS workflow adds the disk images to it. The secret
-   is a fine-grained personal access token with Contents: read and write on
-   the downloads repository only.
+3. The Windows workflow creates a **draft** release `v<version>` with those
+   files and the release notes, and the macOS workflow adds the disk images
+   to it.
 4. Review the draft on GitHub and press Publish. Installed apps see only
    published releases, so nothing reaches users before this step.
 

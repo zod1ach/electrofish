@@ -1,15 +1,11 @@
 # Builds the Windows installer from this repository.
 #
 # Runs for a version tag (v2.6.0, ...) and on demand from the Actions tab.
-# The installer is kept as a workflow artifact, and for a tag it is also
-# attached to a draft release of that tag (a release that already has an
-# installer is left alone).
-#
-# The installed app updates itself from the public downloads repository
-# (zod1ach/em-calculator-downloads). For a tag, and only when the
-# DOWNLOADS_REPO_TOKEN secret is set, the last step creates a draft release
-# there with the installer, its blockmap and latest.yml, with the notes from
-# CHANGELOG.md.
+# The installer is kept as a workflow artifact. For a tag it is also attached
+# to a draft release of that tag in this repository, with its blockmap and
+# latest.yml and the notes from CHANGELOG.md (a release that already has an
+# installer is left alone). The installed app updates itself from this
+# repository's published releases.
 #
 # The world relief file the app ships (bathymetry) is not in the repository.
 # It is built here from NOAA's ETOPO 2022 grid, which is checked against a
@@ -163,7 +159,7 @@ jobs:
 
       # What the updater needs: latest.yml naming this version and installer,
       # the blockmap (for differential downloads), app-update.yml pointing at
-      # the downloads repository, and electron-updater and the preload in the app.
+      # this repository, and electron-updater and the preload in the app.
       - name: Check the update files
         run: |
           v="${{ steps.version.outputs.version }}"
@@ -177,8 +173,8 @@ jobs:
           cfg=dist-electron/win-unpacked/resources/app-update.yml
           test -s "$cfg" || { echo "::error::app-update.yml is missing from the app"; exit 1; }
           cat "$cfg"
-          grep -q "owner: zod1ach" "$cfg" && grep -q "repo: em-calculator-downloads" "$cfg" \
-            || { echo "::error::app-update.yml does not point at zod1ach/em-calculator-downloads"; exit 1; }
+          grep -q "owner: zod1ach" "$cfg" && grep -q "repo: electrofish" "$cfg" \
+            || { echo "::error::app-update.yml does not point at zod1ach/electrofish"; exit 1; }
           node tools/check-asar.cjs dist-electron/win-unpacked/resources/app.asar \
             electron/main.js electron/preload.js electron/updates.js node_modules/electron-updater/package.json
 
@@ -194,7 +190,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $new = Resolve-Path "${{ steps.installer.outputs.exe }}"
           New-Item -ItemType Directory -Force prev | Out-Null
-          gh release download --repo zod1ach/em-calculator-downloads --pattern "*Setup*.exe" --dir prev
+          gh release download --repo zod1ach/electrofish --pattern "*Setup*.exe" --dir prev
           $old = Get-ChildItem prev -Filter *.exe | Select-Object -First 1
           if (-not $old) { throw "The released installer could not be downloaded." }
           Write-Host "Released installer: $($old.Name)"
@@ -283,65 +279,29 @@ jobs:
           retention-days: 30
           compression-level: 0
 
+      # The release made here is a DRAFT on purpose: the updater ignores
+      # drafts, so no installed app sees the version until the release is
+      # reviewed and published by hand on GitHub.
       - name: Attach to a draft release
         if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          exe="${{ steps.installer.outputs.exe }}"
-          name=$(basename "$exe")
-          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --draft --title "ElectroFISH ${{ steps.version.outputs.version }}" \
-              --notes "Built by GitHub Actions from $GITHUB_SHA." "$exe" "$exe.sha256"
-          elif gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qx "$name"; then
-            echo "The release already has $name; it is left as it is. The CI build is in the workflow artifact."
-          else
-            gh release upload "$GITHUB_REF_NAME" "$exe" "$exe.sha256"
-          fi
-
-      # ── Publishing to the downloads repository ─────────────────────────────
-      #
-      # The app checks zod1ach/em-calculator-downloads (public, downloads only)
-      # for updates. The release made here is a DRAFT on purpose:
-      # electron-updater ignores drafts, so no installed app sees it until the
-      # release is reviewed and published by hand on GitHub.
-      #
-      # Runs for a tag only, and only when the DOWNLOADS_REPO_TOKEN secret is
-      # set (a fine-grained token with Contents: read and write on the
-      # downloads repository and nothing else). The secret is read only in
-      # these two steps.
-      - name: Is the downloads token set
-        id: downloads
-        if: github.ref_type == 'tag'
-        env:
-          DOWNLOADS_REPO_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
-        run: |
-          if [[ -n "$DOWNLOADS_REPO_TOKEN" ]]; then
-            echo "ready=yes" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=no" >> "$GITHUB_OUTPUT"
-            echo "DOWNLOADS_REPO_TOKEN is not set; nothing is published to the downloads repository."
-          fi
-
-      - name: Publish to the downloads repository
-        if: github.ref_type == 'tag' && steps.downloads.outputs.ready == 'yes'
-        env:
-          GH_TOKEN: ${{ secrets.DOWNLOADS_REPO_TOKEN }}
-          DOWNLOADS_REPO: zod1ach/em-calculator-downloads
-        run: |
           v="${{ steps.version.outputs.version }}"
           exe="${{ steps.installer.outputs.exe }}"
+          name=$(basename "$exe")
           notes="$RUNNER_TEMP/release-notes.md"
           if ! node tools/release-notes.mjs "$v" > "$notes"; then
             echo "::error::CHANGELOG.md has no section for $v. Add one, then run this workflow again for the tag."
             exit 1
           fi
           echo "Release notes:"; cat "$notes"
-          if gh release view "v$v" --repo "$DOWNLOADS_REPO" > /dev/null 2>&1; then
-            echo "::error::$DOWNLOADS_REPO already has a release v$v; it is left as it is. Delete it first to publish this build."
-            exit 1
+          if ! gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --draft --title "ElectroFISH $v" --notes-file "$notes" \
+              "$exe" "$exe.blockmap" "$exe.sha256" dist-electron/latest.yml
+            echo "Draft release $GITHUB_REF_NAME created. Review it and press Publish on GitHub to offer it to installed apps."
+          elif gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qx "$name"; then
+            echo "The release already has $name; it is left as it is. The CI build is in the workflow artifact."
+          else
+            gh release upload "$GITHUB_REF_NAME" "$exe" "$exe.blockmap" "$exe.sha256" dist-electron/latest.yml
           fi
-          gh release create "v$v" --repo "$DOWNLOADS_REPO" --draft \
-            --title "ElectroFISH $v" --notes-file "$notes" \
-            "$exe" "$exe.blockmap" "$exe.sha256" dist-electron/latest.yml
-          echo "Draft release v$v created in $DOWNLOADS_REPO. Review it and press Publish on GitHub to offer it to installed apps."
