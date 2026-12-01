@@ -226,8 +226,24 @@ jobs:
           }
 
           Write-Host "::group::Install the released version and make a project"
-          Start-Process -FilePath $old.FullName -ArgumentList "/S" -Wait
-          $app = Find-App | Select-Object -First 1
+          # A silent install now and then ends at once without installing on
+          # a build machine, so it is tried again before the step gives up.
+          $app = $null
+          foreach ($attempt in 1..4) {
+            $started = Get-Date
+            $run = Start-Process -FilePath $old.FullName -ArgumentList "/S" -Wait -PassThru
+            Write-Host "Attempt ${attempt}: exit code $($run.ExitCode) after $([int]((Get-Date) - $started).TotalSeconds) s"
+            foreach ($i in 1..15) {
+              $app = Find-App | Select-Object -First 1
+              if ($app) { break }
+              Start-Sleep -Seconds 2
+            }
+            if ($app) { break }
+            Get-Process | Where-Object { $_.Name -match "ElectroFISH|EM Calculator|Setup|em-calculator" } |
+              ForEach-Object { Write-Host "Running: $($_.Name) $($_.Path)" }
+            Get-ChildItem "$env:LOCALAPPDATA\Programs" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "Programs folder: $($_.Name)" }
+            Start-Sleep -Seconds 15
+          }
           if (-not $app) { throw "The released version did not install." }
           Write-Host "Installed: $($app.FullName)"
           $port = Start-AppAndWait $app.FullName
